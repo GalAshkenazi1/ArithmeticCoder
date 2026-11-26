@@ -59,3 +59,24 @@ def test_drawing_code_uses_theme_colours():
         code = re.sub(r"/\*.*?\*/|//[^\n]*", "", code, flags=re.S)  # comments may name colours
         literals = re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\(", code)
         assert not literals, f"{name}: {literals}"
+
+
+def _png_size(path):
+    import struct
+    head = path.read_bytes()[:24]
+    assert head[:8] == b"\x89PNG\r\n\x1a\n", path
+    return struct.unpack(">II", head[16:24])
+
+
+def test_icons_and_theme_colour_are_the_deep_field():
+    import json
+    manifest = json.loads((FRONTEND / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert manifest["theme_color"] == manifest["background_color"] == "#05070d"
+    for icon in manifest["icons"]:
+        w, h = _png_size(FRONTEND / icon["src"])
+        assert f"{w}x{h}" == icon["sizes"], icon["src"]
+    assert _png_size(FRONTEND / "icons" / "apple-touch-icon.png") == (180, 180)
+    for page in PAGES:
+        html = (FRONTEND / page).read_text(encoding="utf-8")
+        assert "%237b6ee6" not in html, f"{page} still has the old violet favicon"
+        assert '<meta name="theme-color" content="#05070d">' in html, page
