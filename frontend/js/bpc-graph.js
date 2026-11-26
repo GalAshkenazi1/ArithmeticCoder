@@ -97,7 +97,7 @@ export class BpcGraph {
         svg.appendChild(svgEl("text", { x: x(c), y: height - M.bottom + 14, "text-anchor": "middle", "font-size": 10, fill: "#898781" }, String(c)));
       }
     }
-    svg.appendChild(svgEl("text", { x: (M.left + width - M.right) / 2, y: height - 4, "text-anchor": "middle", "font-size": 10, fill: "#6b7280" },
+    svg.appendChild(svgEl("text", { x: (M.left + width - M.right) / 2, y: height - 4, "text-anchor": "middle", "font-size": 10, fill: "#898781" },
       "character position"));
 
     // bars (cost per character) for the encoded part

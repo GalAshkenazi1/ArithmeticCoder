@@ -17,6 +17,14 @@ const TEXT_PINK = "#e879b9";
 const RAW_BITS = 8;
 const MIN_CELL = 11;  // px per character; longer texts scroll sideways
 
+/** The rendered width of a label in the page's sans font (SVG text inherits it). */
+let measurer = null;
+function labelWidth(text, size, weight = 400) {
+  measurer ??= document.createElement("canvas").getContext("2d");
+  measurer.font = `${weight} ${size}px ${getComputedStyle(document.body).fontFamily}`;
+  return measurer.measureText(text).width;
+}
+
 const charLabel = (chars, start, end) => {
   const text = chars.slice(start, end).join("");
   return text.length === 1 ? displayChar(text) : text.replace(/ /g, "␣").replace(/\n/g, "↵");
@@ -224,7 +232,7 @@ export class MirrorChart {
 }
 
 export class CumulativeChart {
-  static M = { left: 46, right: 104, top: 24, bottom: 30 };  // right: room for the line-end labels
+  static M = { left: 46, right: 44, top: 24, bottom: 30 };  // right: the least room; the line-end labels widen it
 
   constructor(area, svg, tooltip, { onSeek } = {}) {
     Object.assign(this, { area, svg, tooltip, onSeek: onSeek ?? (() => {}) });
@@ -258,11 +266,18 @@ export class CumulativeChart {
     this.draw();
   }
 
+  /** The line-end labels, e.g. "Shakespearian 90.6" (the encoders') and "plain 336". */
+  _endLabels() {
+    const len = this.chars.length;
+    return [...this.series.map((s) => `${s.short} ${s.cumulative[len].toFixed(1)}`), `plain ${this.utf8[len] ?? 0}`];
+  }
+
   _geometry() {
-    const M = CumulativeChart.M;
+    const M = { ...CumulativeChart.M };
     const width = this.area.clientWidth;
     const height = this.area.clientHeight;
     const n = Math.max(this.chars.length, 1);
+    if (this.chars.length) M.right = Math.max(M.right, Math.ceil(Math.max(...this._endLabels().map((t) => labelWidth(t, 11, 600)))) + 16);
     // scaled to the encoders (plain UTF-8 is usually far above them and would flatten both lines)
     const encoders = Math.max(...this.series.map((s) => s.cumulative[this.chars.length] ?? 0), 0);
     const plain = this.utf8[this.chars.length] ?? 0;
@@ -293,7 +308,7 @@ export class CumulativeChart {
       svg.appendChild(svgEl("text", { x: x(c), y: height - M.bottom + 14, "text-anchor": "middle", "font-size": 10, fill: MUTED }, String(c)));
     }
     svg.appendChild(svgEl("text", { x: width - M.right, y: height - M.bottom + 14, "text-anchor": "start", "font-size": 10,
-      fill: "#6b7280", dx: 6 }, "chars"));
+      fill: MUTED, dx: 6 }, "chars"));
     const len = this.chars.length;
     if (!len) return;
 
@@ -310,11 +325,17 @@ export class CumulativeChart {
     const ends = [];
     if (exit < 0) ends.push({ text: `plain ${this.utf8[len]}`, y: y(this.utf8[len]), color: null });
     else {
+      // beside where the line leaves the plot: right of it, else left of it, else the short form
       const [ex] = points[points.length - 1];
-      const text = `plain UTF-8 ↑ (${this.utf8[len]} bits at the end)`;
-      const fitsRight = ex + 6 + textWidth(text, 10, false) <= width - 4;
-      svg.appendChild(svgEl("text", { x: fitsRight ? ex + 6 : ex - 6, y: M.top + 10, "text-anchor": fitsRight ? "start" : "end",
-        "font-size": 10, fill: MUTED }, text));
+      const place = (text) => {
+        const w = labelWidth(text, 10);
+        if (ex + 6 + w <= width - 4) return { text, x: ex + 6, anchor: "start" };
+        if (ex - 6 - w >= M.left + 4) return { text, x: ex - 6, anchor: "end" };
+        return null;
+      };
+      const short = `plain UTF-8 ↑ ${this.utf8[len]}`;
+      const at = place(`plain UTF-8 ↑ (${this.utf8[len]} bits at the end)`) ?? place(short) ?? { text: short, x: M.left + 4, anchor: "start" };
+      svg.appendChild(svgEl("text", { x: at.x, y: M.top + 10, "text-anchor": at.anchor, "font-size": 10, fill: MUTED }, at.text));
     }
 
     if (this.marker !== null && this.marker > 0 && this.marker < len) {
