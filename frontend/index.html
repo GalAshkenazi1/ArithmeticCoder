@@ -26,46 +26,44 @@
     </nav>
   </header>
 
-  <!-- hero: plain text vs an encoder, racing -->
-  <section class="hero">
+  <!-- the first screen: the range zooming into the sky, on a famous line, then on your own text -->
+  <section class="hero" aria-label="the dive">
+    <div class="plate hero-plate">
+      <div class="plate-caption hero-caption"><span>Observing with <b id="hero-model">the Shakespearian Encoder</b></span>
+        <span id="hero-step" class="dive-caption" aria-live="off"></span></div>
+      <div id="hero-dive" class="dive hero-dive"></div>
+      <div id="hero-readout" class="dive-readout hero-readout" aria-live="polite"></div>
+      <span class="compass hero-compass" aria-hidden="true"><i>N</i><i>E</i></span>
+    </div>
     <div class="hero-text">
       <h1>Fewer bits, by guessing the next letter</h1>
-      <p>A language model guesses what comes next. The better it guesses, the fewer <span class="term" data-term="bit">bits</span> a message needs.</p>
-      <div class="hero-buttons">
-        <a class="btn primary" href="#chars">How it works ↓</a>
-        <a class="btn" href="encode.html">Try it now ▸</a>
-      </div>
-    </div>
-    <div class="stage hero-stage" id="hero">
-      <div class="typed" id="hero-typed" aria-live="off"></div>
-      <div class="race">
-        <div class="race-row"><span class="race-label">plain text</span>
-          <div class="race-track"><div class="race-bar plain" id="race-plain"></div></div><span class="race-value" id="race-plain-v">0</span></div>
-        <div class="race-row"><span class="race-label"><span class="avatar" id="race-avatar"></span>Shakespearian Encoder</span>
-          <div class="race-track"><div class="race-bar enc" id="race-enc"></div></div><span class="race-value" id="race-enc-v">0</span></div>
-      </div>
-      <div class="race-bits" id="race-bits"></div>
-      <p class="race-result" id="race-result"></p>
-      <button type="button" class="replay" data-replay="hero">↺ replay</button>
+      <p>A language model guesses what comes next. The better it guesses, the fewer <span class="term" data-term="bit">bits</span> a message needs.
+        Each letter, the view dives into the slice of the range the model gave it.</p>
+      <form id="hero-form" class="hero-form" autocomplete="off">
+        <label for="hero-input" class="plate-caption">Type your own</label>
+        <div class="hero-field"><input id="hero-input" class="field" type="text" maxlength="60" spellcheck="false" placeholder="To be, or not to be, that is the question:">
+          <button type="submit" class="btn primary">Dive</button></div>
+        <p id="hero-note" class="hero-note" role="status"></p>
+      </form>
+      <div class="hero-links"><a class="btn" href="#chars">How it works ↓</a><a class="btn" href="encode.html">Open the full encoder ▸</a></div>
     </div>
   </section>
 
-  <!-- 1. characters, bytes and symbols: one text, from what you read to what the model predicts -->
+  <!-- characters, bytes and symbols: one text, from what you read to what the model predicts -->
   <section class="chapter" id="chars">
     <div class="chapter-text">
-      <div class="chapter-num">1</div>
       <h2>Characters, bytes and symbols</h2>
       <p>You read <span class="term" data-term="character">characters</span>. They're stored as <span class="term" data-term="byte">bytes</span>,
         8 bits each: that's what plain text costs. The model reads <span class="term" data-term="symbol">symbols</span>, and each encoder cuts
         text its own way.</p>
     </div>
-    <div class="stage" id="stage-chars">
+    <div class="stage plate" id="stage-chars">
       <input id="chars-input" class="split-input" type="text" maxlength="24" spellcheck="false" aria-label="your own text (up to 24 characters)">
       <div class="examples" id="chars-examples"></div>
-      <div class="stage-step">what you read, and how it's stored</div>
+      <div class="stage-step plate-caption">What you read, and how it's stored</div>
       <div class="char-tiles" id="char-tiles"></div>
       <div class="counter" id="chars-counter"></div>
-      <div class="stage-step">what the model predicts: symbols</div>
+      <div class="stage-step plate-caption">What the model predicts: symbols</div>
       <div class="cut-tabs" id="cut-tabs" role="tablist" aria-label="how to cut the text"></div>
       <div class="cut-text" id="cut-text"></div>
       <div class="counter" id="cut-counter"></div>
@@ -73,14 +71,14 @@
     </div>
   </section>
 
-  <!-- 2. bits -->
+  <!-- bits -->
   <section class="chapter" id="bits">
     <div class="chapter-text">
-      <div class="chapter-num">2</div>
       <h2>A bit halves the possibilities</h2>
-      <p>Each bit says which half the message is in. So a <b>1-in-N</b> guess costs <b>log₂ N bits</b>.</p>
+      <p>Each bit says which half of the sky the message is in. So a <b>1-in-N</b> guess costs <b>log₂ N bits</b>.</p>
     </div>
-    <div class="stage" id="stage-bits">
+    <div class="stage plate" id="stage-bits">
+      <div class="stage-step plate-caption first">Finding one point, a half at a time</div>
       <div class="halving" id="halving"></div>
       <div class="halving-out" id="halving-out"></div>
       <button type="button" class="replay" data-replay="bits">↺ replay</button>
@@ -94,14 +92,13 @@
     </div>
   </section>
 
-  <!-- 3. guessing -->
+  <!-- guessing -->
   <section class="chapter" id="guess">
     <div class="chapter-text">
-      <div class="chapter-num">3</div>
       <h2>Good guesses are cheap</h2>
-      <p>A real model reading <i>“To be, or not to b…”</i>. Click a letter to see its cost, or ask another encoder.</p>
+      <p>A real model reading <i>“To be, or not to b…”</i>. The brighter the star, the likelier the letter. Tap one to see its cost, or ask another encoder.</p>
     </div>
-    <div class="stage" id="stage-guess">
+    <div class="stage plate" id="stage-guess">
       <div class="guess-who" id="guess-who"></div>
       <div class="typed small" id="guess-typed"></div>
       <div class="guess-bars" id="guess-bars"></div>
@@ -109,30 +106,31 @@
     </div>
   </section>
 
-  <!-- 4. all together: the model's probabilities spread over the range -->
+  <!-- all together: the full dive, narrated -->
   <section class="chapter wide" id="together">
     <div class="chapter-text">
-      <div class="chapter-num">4</div>
       <h2>“Word” in 12 bits</h2>
-      <p>For each letter, the model reads the text so far and gives every next symbol a probability. They spread over the current range as
-        slices; the real letter's slice becomes the new range. Its digits are the <span class="term" data-term="bits-sent">bits sent</span>.</p>
+      <p>For each letter, the model reads the text so far and gives every possible next symbol a slice of the range, as wide as its
+        probability. The real letter's slice becomes the new range, and the view dives into it. Its digits are the
+        <span class="term" data-term="bits-sent">bits sent</span>.</p>
       <ol class="narration" id="narration"></ol>
     </div>
-    <div class="stage" id="stage-together">
-      <div id="spread" class="spread"></div>
+    <div class="stage plate" id="stage-together">
+      <div class="plate-caption"><span>“Word”, by the Shakespearian Encoder</span><span id="together-step" class="dive-caption"></span></div>
+      <div id="together-dive" class="dive together-dive"></div>
+      <div id="together-readout" class="dive-readout"></div>
       <div class="stage-foot"><button type="button" class="replay inline" data-replay="together">↺ replay</button>
         <a href="encode.html?model=shakespeare_char&amp;text=Word">open it on the Encode page ▸</a></div>
     </div>
   </section>
 
-  <!-- 5. a fair comparison -->
+  <!-- a fair comparison -->
   <section class="chapter" id="fair">
     <div class="chapter-text">
-      <div class="chapter-num">5</div>
       <h2>Compare bits per character</h2>
       <p>Words mean fewer symbols, but each one is a harder guess. What counts is <span class="term" data-term="bpc">bits per character</span>.</p>
     </div>
-    <div class="stage" id="stage-fair">
+    <div class="stage plate" id="stage-fair">
       <p class="fair-text">“To be, or not to be, that is the question:” <span class="muted">(42 characters)</span></p>
       <div class="fair-rows" id="fair-rows"></div>
       <button type="button" class="replay" data-replay="fair">↺ replay</button>

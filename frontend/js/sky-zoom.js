@@ -15,6 +15,8 @@ const MARGIN = 0.06;  // of the width, each side: the frame never touches the ed
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Long texts speed up after the first few symbols: full time for 4, then down to 30%. */
+const tempo = (i) => (i < 4 ? 1 : Math.max(0.3, 1 - 0.1 * (i - 3)));
 
 /**
  * The view, in the current range's coordinates, a fraction e of the way through zooming into the
@@ -92,8 +94,8 @@ export class SkyZoom {
     this._texts();
   }
 
-  /** Play every symbol from the start; stale() says a newer play has started. */
-  async play(stale = () => false) {
+  /** Play every symbol from the start; stale() says a newer play has started; onStep(i) after symbol i. */
+  async play(stale = () => false, onStep = () => {}) {
     if (!this.result) return;
     this.n = 0;
     this._draw(this._still());
@@ -107,8 +109,9 @@ export class SkyZoom {
         this._texts();
         await sleep(420);
       } else {
-        await this._step(i, stale);
+        await this._step(i, stale, tempo(i));
       }
+      if (!stale()) onStep(i);
     }
   }
 
@@ -122,11 +125,11 @@ export class SkyZoom {
       appear: 1, chosen: 1, next: 0, done: true };
   }
 
-  async _step(i, stale) {
+  async _step(i, stale, k = 1) {
     const t = this.result.trace[i];
-    await this._tween(APPEAR_MS, (e) => this._draw({ i, view: [0, 1], appear: e, chosen: e, next: 0 }), stale);
+    await this._tween(APPEAR_MS * k, (e) => this._draw({ i, view: [0, 1], appear: e, chosen: e, next: 0 }), stale);
     if (stale()) return;
-    await this._tween(ZOOM_MS, (e) => {
+    await this._tween(ZOOM_MS * k, (e) => {
       const k = easeOut(e);
       this._draw({ i, view: zoomView(t.sub_l_rel, t.sub_h_rel, k), appear: 1, chosen: 1, next: k });
     }, stale);
@@ -134,7 +137,7 @@ export class SkyZoom {
     this.n = i + 1;
     this._draw(this._still());
     this._texts();
-    await sleep(HOLD_MS);
+    await sleep(HOLD_MS * k);
   }
 
   _tween(ms, frame, stale) {
@@ -166,7 +169,7 @@ export class SkyZoom {
   _field(i) {
     const t = this.result.trace[i];
     const rand = rng(hash(`${i}:${t?.symbol_id ?? 0}:${this.result.model_id}`));
-    return Array.from({ length: 70 }, () => ({ x: rand(), y: rand(), r: 0.3 + 0.8 * rand() ** 5, a: 0.15 + 0.45 * rand() ** 2 }));
+    return Array.from({ length: 130 }, () => ({ x: rand(), y: rand(), r: 0.3 + 0.8 * rand() ** 5, a: 0.15 + 0.45 * rand() ** 2 }));
   }
 
   _draw(state) {
@@ -178,6 +181,10 @@ export class SkyZoom {
     const x0 = w * MARGIN, x1 = w * (1 - MARGIN);
     const X = (rel) => x0 + ((rel - view[0]) / (view[1] - view[0])) * (x1 - x0);
     const ink = hexRgb(C.ink), star = hexRgb(C.star), gold = C.gold;
+    ctx.save();  // nothing outside the frame's window: the view ends at the margins
+    ctx.beginPath();
+    ctx.rect(x0 - 2, 0, x1 - x0 + 4, h);
+    ctx.clip();
 
     // the deeper sky: this frame's stars, and the next frame's fading in as the zoom lands
     for (const s of this._field(i)) drawStar(ctx, X(s.x), s.y * h, s.r, ink, s.a * (1 - 0.6 * next));
@@ -239,6 +246,7 @@ export class SkyZoom {
       }
       ctx.globalAlpha = 1;
     }
+    ctx.restore();
   }
 
   // ---- the caption and the readout ---------------------------------------------------------------

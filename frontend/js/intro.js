@@ -6,7 +6,7 @@ import * as api from "./api.js";
 import { FAMILIES, avatarSvg, persona, sortModels } from "./encoders.js";
 import { displayChar, displaySymbol, escapeHtml, formatCost, formatOdds } from "./format.js";
 import { initGlossary } from "./glossary.js";
-import { SpreadAnimation } from "./llm-spread.js";
+import { SkyZoom } from "./sky-zoom.js";
 import { drawSky } from "./sky.js";
 
 drawSky(document.querySelector("canvas.sky"));
@@ -77,28 +77,43 @@ function chips(container, items, buttonFor) {
   container.querySelector("button")?.classList.add("active");
 }
 
-// ---- hero: plain text against an encoder ---------------------------------------------------------
+// ---- the first screen: the dive, on the famous line and then on your own text ---------------------
 
-const playHero = player("hero", async (stale) => {
-  const chars = [...HAMLET];
-  const plainTotal = 8 * new TextEncoder().encode(HAMLET).length;
-  let r;
-  try { r = await encode("shakespeare_char", HAMLET); } catch (e) { $("race-result").textContent = `could not reach the API: ${e.message}`; return; }
-  for (let i = 0; i <= chars.length; i++) {
-    if (stale()) return;
-    const plain = 8 * new TextEncoder().encode(chars.slice(0, i).join("")).length;
-    const bits = i ? r.trace[i - 1].running_bits : "";
-    $("hero-typed").innerHTML = `${escapeHtml(chars.slice(0, i).join(""))}<span class="caret">▍</span>`;
-    $("race-plain").style.width = `${(100 * plain) / plainTotal}%`;
-    $("race-enc").style.width = `${(100 * bits.length) / plainTotal}%`;
-    $("race-plain-v").textContent = `${plain} bits`;
-    $("race-enc-v").textContent = `${bits.length} bits`;
-    $("race-bits").textContent = bits ? `0.${bits}` : "";
-    $("race-result").textContent = "";
-    await sleep(75);
+const hero = new SkyZoom($("hero-dive"), { readout: $("hero-readout"), caption: $("hero-step") });
+let heroToken = 0;
+
+/** Dive into text with the Shakespearian encoder, or the Web Byte one when Shakespeare can't spell it. */
+async function dive(text) {
+  const mine = ++heroToken;
+  const stale = () => mine !== heroToken;
+  const shakespeare = byId("shakespeare_char");
+  let model = shakespeare;
+  let note = "";
+  if (!shakespeare || !canEncode(shakespeare, text)) {
+    model = byId("web_bytes") ?? state.models.find((m) => m.available && !m.vocab);
+    const missing = shakespeare && [...text].find((c) => !shakespeare.vocab.includes(c));
+    if (missing) note = `Shakespeare's alphabet has no '${displayChar(missing)}', so the ${persona(model).title} took this one.`;
   }
-  $("race-result").innerHTML = `${plainTotal} bits → <b>${r.stats.payload_bits} bits</b>: <b>${r.stats.ratio.toFixed(1)}× smaller</b>.`;
+  if (!model) { $("hero-note").textContent = "No encoder is installed that can take this text."; return; }
+  $("hero-model").textContent = `the ${persona(model).title}`;
+  $("hero-note").textContent = note;
+  let r;
+  try { r = await encode(model.id, text); } catch (e) {
+    if (!stale()) $("hero-note").textContent = `Could not reach the encoders: ${e.message}`;
+    return;
+  }
+  if (stale()) return;
+  hero.setResult(r, model);
+  await hero.play(stale);
+}
+players.hero = () => dive($("hero-input").value.trim() || HAMLET);
+
+let heroDebounce = null;
+$("hero-input").addEventListener("input", () => {
+  clearTimeout(heroDebounce);
+  heroDebounce = setTimeout(players.hero, 400);
 });
+$("hero-form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(heroDebounce); players.hero(); });
 
 // ---- 1. characters and bytes ----------------------------------------------------------------------
 
@@ -237,9 +252,9 @@ async function showGuess(modelId) {
     const actual = step.top_segments.find((s) => s.is_selected);
     $("guess-bars").innerHTML = known.map((s) => `<button type="button" class="gb${s.is_selected ? " actual" : ""}" data-p="${s.prob}"
         data-c="${escapeHtml(s.char)}"><span class="gb-sym">${escapeHtml(displaySymbol(s.char))}</span>
-        <span class="gb-track"><span class="gb-fill" style="--w:${Math.max(0.4, 100 * s.prob)}%"></span></span>
+        <span class="gb-track"><span class="gb-fill" style="--w:${Math.max(0.4, 100 * s.prob)}%;--s:${(5 + 13 * Math.sqrt(s.prob)).toFixed(1)}px;--a:${(0.4 + 0.6 * Math.sqrt(s.prob)).toFixed(2)}"></span></span>
         <span class="gb-val">${escapeHtml(formatOdds(s.prob))} → ${formatCost(s.prob)}</span></button>`).join("") +
-      `<div class="gb rest"><span class="gb-sym">…</span><span class="gb-track"><span class="gb-fill" style="--w:${Math.max(0.4, 100 * rest)}%"></span></span>
+      `<div class="gb rest"><span class="gb-sym">…</span><span class="gb-track"><span class="gb-fill" style="--w:${Math.max(0.4, 100 * rest)}%;--s:0px"></span></span>
         <span class="gb-val">${(100 * rest).toFixed(1)}% for everything else</span></div>`;
     restartCss($("guess-bars"));
     const note = (s) => (s.is_selected
@@ -256,13 +271,14 @@ async function showGuess(modelId) {
 
 // ---- 5. all together: "Word", step by step --------------------------------------------------------
 
-const spread = new SpreadAnimation($("spread"));
+const together = new SkyZoom($("together-dive"), { readout: $("together-readout"), caption: $("together-step") });
 const playTogether = player("together", async (stale) => {
   let r;
   try { r = await encode("shakespeare_char", "Word"); } catch (e) { $("narration").textContent = e.message; return; }
   if (stale()) return;
   $("narration").innerHTML = "";
-  await spread.play(byId("shakespeare_char"), r, stale, (i) => {
+  together.setResult(r, byId("shakespeare_char"));
+  await together.play(stale, (i) => {
     const t = r.trace[i];
     const li = document.createElement("li");
     li.innerHTML = `<b class="sym">${escapeHtml(t.symbol)}</b> ${escapeHtml(formatOdds(t.prob))} → ${formatCost(t.prob)} · ` +
@@ -283,7 +299,7 @@ const playFair = player("fair", async (stale) => {
   const models = FAIR.map(byId).filter(Boolean);
   const plainBits = 8 * new TextEncoder().encode(HAMLET).length;
   const nChars = [...HAMLET].length;
-  rows.innerHTML = models.map((m) => `<div class="fair-row" data-id="${m.id}">
+  rows.innerHTML = models.map((m) => `<div class="fair-row" data-id="${m.id}" style="--fam:var(--fam-${persona(m).family})">
       <span class="avatar">${avatarSvg(m)}</span>
       <div class="fair-main"><div class="fair-name">${escapeHtml(persona(m).title)}</div>
         <div class="fair-bar"><span class="fair-key">symbols</span><span class="fair-track"><span class="fair-fill sym"></span></span><span class="fair-num sym-n">…</span></div>
@@ -313,7 +329,7 @@ function renderFamilies() {
   $("intro-families").innerHTML = FAMILIES.map((f) => {
     const members = sorted.filter((m) => persona(m).family === f.id);
     if (!members.length) return "";
-    return `<a class="family-card" href="encoders.html#${f.id}">
+    return `<a class="family-card" href="encoders.html#${f.id}" style="--fam:var(--fam-${f.id})">
         <span class="family-title">${escapeHtml(f.title)}</span><span class="family-tagline">${escapeHtml(f.tagline)}</span>
         <span class="family-faces">${members.map((m) => `<span class="avatar" title="${escapeHtml(persona(m).title)}">${avatarSvg(m)}</span>`).join("")}</span>
         <span class="family-count">${members.length} encoder${members.length === 1 ? "" : "s"} ▸</span></a>`;
@@ -325,11 +341,9 @@ async function init() {
   try {
     state.models = (await api.getModels()).models;
   } catch (e) {
-    $("race-result").textContent = `could not reach the API: ${e.message}`;
+    $("hero-note").textContent = `Could not reach the encoders: ${e.message}`;
     return;
   }
-  const shakespeare = byId("shakespeare_char");
-  if (shakespeare) $("race-avatar").innerHTML = avatarSvg(shakespeare);
   renderFamilies();
 
   $("cut-tabs").innerHTML = CUTS.map(([, id, title], i) => {
@@ -342,7 +356,7 @@ async function init() {
     `<button type="button" data-id="${m.id}"><span class="avatar">${avatarSvg(m)}</span>${escapeHtml(persona(m).title)}</button>`).join("");
   $("guess-who").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => showGuess(b.dataset.id)));
 
-  playHero();
+  players.hero();
   onView($("stage-chars"), () => { players.chars(); startCutCycle(); });
   onView($("stage-bits"), playHalving);
   onView($("stage-guess"), () => showGuess(GUESSERS[0]));
