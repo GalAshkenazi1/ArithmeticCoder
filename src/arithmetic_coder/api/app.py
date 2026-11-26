@@ -138,6 +138,17 @@ def _symbol_sample(spec: ModelSpec) -> dict:
             "note": f"every {step}th of its {len(vocab):,} tokens (ids 0-255 are the single bytes)"}
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    """The frontend's files, which browsers must revalidate before reuse (no-cache; the ETag makes
+    that a cheap 304). Without it a browser may reuse a cached script from an older release next to
+    a newer page, and the page breaks."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(service: EncoderService | None = None, static_dir: Path | None = None,
                rate_limit: int | None = None) -> FastAPI:
     """Build the app: API routes first, then the frontend mounted at / (so /api/* always wins).
@@ -239,7 +250,7 @@ def create_app(service: EncoderService | None = None, static_dir: Path | None = 
 
     static = static_dir or frontend_dir()
     if static.is_dir():
-        app.mount("/", StaticFiles(directory=static, html=True), name="frontend")
+        app.mount("/", RevalidatedStaticFiles(directory=static, html=True), name="frontend")
     return app
 
 

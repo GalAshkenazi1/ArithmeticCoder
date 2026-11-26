@@ -79,6 +79,13 @@ def test_frontend_served_at_root(client):
     assert r.status_code == 200 and "<title>demo</title>" in r.text
 
 
+def test_frontend_files_are_revalidated(client):
+    # browsers must ask before reusing a page file, or a new release can mix old HTML with cached JS
+    r = client.get("/")
+    assert r.headers["cache-control"] == "no-cache" and r.headers.get("etag")
+    assert client.get("/", headers={"If-None-Match": r.headers["etag"]}).status_code == 304
+
+
 def test_models_describe_their_training(client):
     models = {m["id"]: m for m in client.get("/api/models").json()["models"]}
     shakespeare = models["shakespeare_char"]
