@@ -7,6 +7,9 @@ import { FAMILIES, avatarSvg, persona, sortModels } from "./encoders.js";
 import { displayChar, displaySymbol, escapeHtml, formatCost, formatOdds } from "./format.js";
 import { initGlossary } from "./glossary.js";
 import { SpreadAnimation } from "./llm-spread.js";
+import { drawSky } from "./sky.js";
+
+drawSky(document.querySelector("canvas.sky"));
 
 const HAMLET = "To be, or not to be, that is the question:";
 const CHAR_EXAMPLES = ["Unbelievably lovely!", "the weather", "café", "Grüße 👋"];  // one text for bytes and symbols

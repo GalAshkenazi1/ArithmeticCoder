@@ -12,6 +12,9 @@ import { Ladder } from "./ladder.js";
 import { Output } from "./output.js";
 import { Tour } from "./tour.js";
 import { initViewToggle } from "./view-mode.js";
+import { drawSky } from "./sky.js";
+
+drawSky(document.querySelector("canvas.sky"));
 
 const FIRST_TEXT = "Word";  // the PDF's example word
 const ANY_TEXT = ["web_bytes", "gpt2", "uniform_bytes"];  // offered when an encoder can't take the text

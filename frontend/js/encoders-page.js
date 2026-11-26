@@ -6,6 +6,9 @@ import * as api from "./api.js";
 import { FAMILIES, avatarSvg, familyOf, persona, sortModels, tokenizerLabel } from "./encoders.js";
 import { escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
+import { drawSky } from "./sky.js";
+
+drawSky(document.querySelector("canvas.sky"));
 
 /** How each kind of tokenizer cuts text (a family shows the kinds it contains). */
 const KINDS = {

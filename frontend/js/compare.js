@@ -13,6 +13,9 @@ import { displayChar, escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
 import { Ladder } from "./ladder.js";
 import { initViewToggle } from "./view-mode.js";
+import { drawSky } from "./sky.js";
+
+drawSky(document.querySelector("canvas.sky"));
 
 // series colours: the categorical palette's first two dark steps (validated on this surface).
 // The colour belongs to the side (top / bottom), so swapping encoders swaps their colours with them.

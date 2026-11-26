@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fewer bits, by guessing the next letter</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237b6ee6'/%3E%3Crect x='3' y='7' width='10' height='2' rx='1' fill='%23fff'/%3E%3Ccircle cx='9' cy='8' r='2' fill='%230ca30c'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0b0f17">
+  <meta name="theme-color" content="#05070d">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,6 +17,7 @@
   <script type="module" src="js/pwa.js"></script>
 </head>
 <body>
+<canvas class="sky" aria-hidden="true"></canvas>
 <div class="page intro">
 
   <header class="page-header">
