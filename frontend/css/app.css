@@ -698,9 +698,9 @@ button .i + *, [data-icon] + * { margin-left: 0; }
 
 /* the dive's furniture: the caption at the frame, a scale bar and a compass at its foot */
 .dive > .dive-caption { position: absolute; z-index: 1; left: calc(6% + 10px); top: 18px; padding: 3px 8px; background: var(--plate); }
-.dive-furniture { position: absolute; z-index: 1; left: calc(6% + 10px); right: calc(6% + 10px); bottom: 16px; display: flex;
-  justify-content: flex-end; align-items: flex-end; gap: 14px; pointer-events: none; }  /* bottom right: clear of Start's headline */
-.dive-furniture .scalebar { padding: 2px 6px; background: var(--plate); }
+.dive-furniture { position: absolute; z-index: 1; left: calc(6% + 10px); right: calc(6% + 10px); bottom: 2px; display: flex;
+  justify-content: flex-end; align-items: center; gap: 14px; pointer-events: none; }  /* bottom right: clear of Start's headline */
+.dive-furniture .scalebar { padding: 2px 6px; background: var(--plate); white-space: nowrap; }
 .dive-furniture .scalebar sup { font-size: 0.8em; }
 .dive-furniture .compass { margin-right: 4px; }
 

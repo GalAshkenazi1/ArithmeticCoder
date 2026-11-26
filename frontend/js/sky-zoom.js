@@ -12,6 +12,8 @@ const APPEAR_MS = 320;
 const ZOOM_MS = 760;
 const HOLD_MS = 240;
 const MARGIN = 0.06;  // of the width, each side: the frame never touches the edge
+const FOOT = 34;      // px kept clear under the frame for the scale bar and compass
+const DONE_DEPTH = 4;  // symbols in the resting tunnel
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -205,7 +207,7 @@ export class SkyZoom {
     // the frame: the current range, edge to edge
     ctx.strokeStyle = C.line;
     ctx.lineWidth = 1;
-    ctx.strokeRect(Math.round(X(0)) + 0.5, 8.5, Math.round(X(1) - X(0)), h - 17);
+    ctx.strokeRect(Math.round(X(0)) + 0.5, 8.5, Math.round(X(1) - X(0)), h - 17 - FOOT);
 
     // the candidates: one star per slice, at its middle; slice edges as hairlines
     const labelFont = `500 ${w < 520 ? 12 : 13}px ${getComputedStyle(document.body).getPropertyValue("--mono") || "monospace"}`;
@@ -215,20 +217,20 @@ export class SkyZoom {
       const a = X(seg.rel_start), b = X(seg.rel_end);
       if (b < -40 || a > w + 40) continue;
       const mid = (a + b) / 2;
-      const y = h * (0.28 + 0.44 * ((hash(`${i}:${seg.char}`) % 1000) / 1000));
+      const y = (h - FOOT) * (0.28 + 0.44 * ((hash(`${i}:${seg.char}`) % 1000) / 1000));
       if (b - a > 6) {
         ctx.globalAlpha = 0.5 * appear;
         ctx.strokeStyle = C.line;
-        ctx.beginPath(); ctx.moveTo(a + 0.5, 9); ctx.lineTo(a + 0.5, h - 9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a + 0.5, 9); ctx.lineTo(a + 0.5, h - 9 - FOOT); ctx.stroke();
         ctx.globalAlpha = 1;
       }
       if (seg.char === null) continue;  // the many unlikely symbols, lumped: an empty slice
-      const r = Math.min(14, 1 + 22 * Math.sqrt(seg.prob));
-      const alpha = (0.35 + 0.65 * Math.sqrt(seg.prob)) * appear;
+      const r = 1.2 + 6 * Math.sqrt(seg.prob);  // a star, not a disc
+      const alpha = (0.3 + 0.7 * Math.sqrt(seg.prob)) * appear;
       if (seg.is_selected) {
         drawStar(ctx, mid, y, r, hexRgb(gold), Math.max(alpha, appear), 10 + 26 * chosen);
       } else {
-        drawStar(ctx, mid, y, r, star, alpha * (1 - 0.5 * chosen));
+        drawStar(ctx, mid, y, r, star, alpha * (1 - 0.5 * chosen), seg.prob > 0.2 ? 6 + 10 * seg.prob : 0);
       }
       if (b - a > 14 || seg.is_selected) {
         ctx.globalAlpha = seg.is_selected ? appear : 0.85 * appear * (1 - 0.6 * chosen);
@@ -244,11 +246,11 @@ export class SkyZoom {
       ctx.globalAlpha = chosen;
       ctx.strokeStyle = gold;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(a + 0.75, 8.75, Math.max(1.5, b - a - 1.5), h - 17.5);
+      ctx.strokeRect(a + 0.75, 8.75, Math.max(1.5, b - a - 1.5), h - 17.5 - FOOT);
       const k = Math.min(12, (b - a) / 3);
       ctx.lineWidth = 2;
       for (const [x, dx] of [[a, 1], [b, -1]]) {
-        for (const [y, dy] of [[8, 1], [h - 8, -1]]) {
+        for (const [y, dy] of [[8, 1], [h - 8 - FOOT, -1]]) {
           ctx.beginPath(); ctx.moveTo(x + dx * k, y); ctx.lineTo(x, y); ctx.lineTo(x, y + dy * k); ctx.stroke();
         }
       }
@@ -258,52 +260,42 @@ export class SkyZoom {
   }
 
   /**
-   * The resting state once every symbol is in: the last few symbols' slices as nested gold frames,
-   * each to scale inside the one before (the newest brightest), over the dimmed candidates of the
-   * first of them, with the final point marked. Earlier frames are far larger than the view.
+   * The resting state: a tunnel of gold frames for the last few symbols, each inside the one before,
+   * placed where its slice really lies and labelled with its odds, down to the final point. Frames
+   * are shrunk to a fixed share so the trail reads at any odds; labels and the scale bar carry widths.
    */
   _drawDone(ctx, w, h) {
     const trace = this.result.trace;
     const N = trace.length;
-    const v = Math.max(0, N - 3);
-    const x0 = w * MARGIN, x1 = w * (1 - MARGIN);
-    const X = (rel) => x0 + rel * (x1 - x0);
+    const v = Math.max(0, N - DONE_DEPTH);
+    let L = w * MARGIN, R = w * (1 - MARGIN), T = 8, B = h - 8 - FOOT;
     const ink = hexRgb(C.ink), star = hexRgb(C.star), gold = C.gold;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x0 - 2, 0, x1 - x0 + 4, h);
-    ctx.clip();
-    for (const s of this._field(v)) drawStar(ctx, X(s.x), s.y * h, s.r, ink, s.a);
-    ctx.font = `500 ${w < 520 ? 12 : 13}px ${C.mono}`;
-    ctx.textAlign = "center";
+    for (const s of this._field(v)) drawStar(ctx, L + s.x * (R - L), T + s.y * (B - T), s.r, ink, s.a);
     for (const seg of trace[v].top_segments) {
       if (seg.char === null) continue;
-      const mid = X((seg.rel_start + seg.rel_end) / 2);
-      const y = h * (0.28 + 0.44 * ((hash(`${v}:${seg.char}`) % 1000) / 1000));
-      const r = Math.min(14, 1 + 22 * Math.sqrt(seg.prob));
-      drawStar(ctx, mid, y, r, star, 0.3 + 0.3 * Math.sqrt(seg.prob));
+      const y = T + (B - T) * (0.2 + 0.6 * ((hash(`${v}:${seg.char}`) % 1000) / 1000));
+      drawStar(ctx, L + ((seg.rel_start + seg.rel_end) / 2) * (R - L), y, 0.9 + 4 * Math.sqrt(seg.prob), star, 0.2 + 0.5 * Math.sqrt(seg.prob));
     }
-    ctx.strokeStyle = C.line;
+    ctx.strokeStyle = gold;
+    ctx.globalAlpha = 0.5;
     ctx.lineWidth = 1;
-    ctx.strokeRect(Math.round(X(0)) + 0.5, 8.5, Math.round(X(1) - X(0)), h - 17);
-    let a = 0, b = 1;
+    ctx.strokeRect(Math.round(L) + 0.5, T + 0.5, Math.round(R - L), B - T);
+    ctx.font = `500 ${w < 520 ? 11 : 12}px ${C.mono}`;
     ctx.textAlign = "left";
-    for (let j = v; j < N; j++) {
-      const t = trace[j];
-      [a, b] = [a + t.sub_l_rel * (b - a), a + t.sub_h_rel * (b - a)];
-      const depth = j - v + 1, levels = N - v;
-      const inset = 8 + depth * h * 0.07;
-      const xa = X(a), xb = Math.max(X(b), xa + 3);
-      ctx.globalAlpha = 0.35 + 0.65 * (depth / levels);
-      ctx.strokeStyle = gold;
-      ctx.lineWidth = j === N - 1 ? 1.75 : 1.25;
-      ctx.strokeRect(xa + 0.5, inset + 0.5, xb - xa - 1, h - 2 * inset - 1);
+    for (let k = v; k < N; k++) {
+      const t = trace[k];
+      const W = (R - L) * 0.62, H = (B - T) * 0.74;
+      const centre = L + (R - L) * ((t.sub_l_rel + t.sub_h_rel) / 2);
+      const nl = Math.min(Math.max(centre - W / 2, L + 8), R - 8 - W);
+      [L, R, T, B] = [nl, nl + W, T + (B - T - H) / 2, T + (B - T - H) / 2 + H];
+      ctx.globalAlpha = 0.45 + 0.55 * ((k - v + 1) / (N - v));
+      ctx.lineWidth = k === N - 1 ? 2 : 1.25;
+      ctx.strokeRect(L + 0.5, T + 0.5, R - L - 1, B - T - 1);
       ctx.fillStyle = gold;
-      ctx.fillText(displaySymbol(t.symbol), xa + 4, inset - 6 > 14 ? inset - 6 : inset + 16);
-      ctx.globalAlpha = 1;
-      if (j === N - 1) drawStar(ctx, (xa + xb) / 2, h / 2, 4, hexRgb(gold), 1, 22);
+      ctx.fillText(`${displaySymbol(t.symbol)}  ${formatOdds(t.prob)}`, L + 6, T + 15);
     }
-    ctx.restore();
+    ctx.globalAlpha = 1;
+    drawStar(ctx, (L + R) / 2, (T + B) / 2, 4, hexRgb(gold), 1, Math.min(22, (B - T) / 2.5));
   }
 
   // ---- the caption and the readout ---------------------------------------------------------------
@@ -329,7 +321,7 @@ export class SkyZoom {
     }
     if (this.scale) {  // the frame's width: the range still possible, as a power of two
       // at rest after the last symbol, the view is three symbols back (see _drawDone)
-      const viewStep = n === r.trace.length ? Math.max(0, n - 3) : n;
+      const viewStep = n === r.trace.length ? Math.max(0, n - DONE_DEPTH) : n;
       const log2 = viewStep ? r.trace[viewStep - 1].log2_width_after : 0;
       this.scale.innerHTML = viewStep ? `frame = 2<sup>−${Math.abs(log2).toFixed(1)}</sup> of the line` : "frame = the whole line [0, 1)";
     }
