@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Encode: arithmetic coding, step by step</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2305070d'/%3E%3Crect x='3.5' y='3.5' width='9' height='9' fill='none' stroke='%23d9a441'/%3E%3Ccircle cx='8' cy='8' r='1.8' fill='%23d9a441'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#05070d">
@@ -32,8 +30,9 @@
 
     <!-- the viewfinder: the range zooming into the sky, in step with the playback below -->
     <section class="plate viewfinder" aria-label="the dive">
-      <div class="plate-caption"><span>The dive</span><span id="vf-caption" class="dive-caption" aria-live="off"></span></div>
-      <div id="vf-dive" class="dive vf-dive"></div>
+      <div class="plate-caption"><span>The dive</span></div>
+      <div id="vf-dive" class="dive vf-dive"><span id="vf-caption" class="dive-caption" aria-live="off"></span>
+        <div class="dive-furniture"><span class="scalebar" id="vf-scale"></span><span class="compass" aria-hidden="true"><i>N</i><i>E</i></span></div></div>
       <div id="vf-readout" class="dive-readout"></div>
     </section>
 
@@ -60,21 +59,21 @@
               <span class="encoder-name" id="encoder-name">loading encoders…</span>
               <span class="encoder-sub" id="encoder-sub"></span>
             </span>
-            <span class="chevron" aria-hidden="true">&#9662;</span>
+            <span class="chevron" data-icon="chevron" aria-hidden="true"></span>
           </button>
           <div id="encoder-menu" class="encoder-menu" role="listbox" hidden></div>
         </div>
         <span id="busy" class="busy" hidden>encoding…</span>
         <div class="panel-tools">
           <div id="view-toggle"></div>
-          <button id="btn-tour" type="button" class="tour-button" title="a short guided tour of this page">? tour</button>
+          <button id="btn-tour" type="button" class="tour-button" title="a short guided tour of this page"><span data-icon="help"></span>tour</button>
           <button id="btn-settings" type="button" class="settings-button" aria-expanded="false" aria-controls="encode-main">settings</button>
         </div>
         <div class="playback" aria-label="playback">
-          <button id="btn-replay" type="button" title="replay from the first symbol">&#8634;</button>
-          <button id="btn-back" type="button" title="previous symbol">&#9664;</button>
-          <button id="btn-play" type="button" class="play" title="play / pause">&#10074;&#10074;</button>
-          <button id="btn-forward" type="button" title="next symbol">&#9654;</button>
+          <button id="btn-replay" type="button" title="replay from the first symbol"><span data-icon="replay"></span></button>
+          <button id="btn-back" type="button" title="previous symbol"><span data-icon="back"></span></button>
+          <button id="btn-play" type="button" class="play" title="play / pause"><span data-icon="pause"></span></button>
+          <button id="btn-forward" type="button" title="next symbol"><span data-icon="forward"></span></button>
           <span id="step-label" class="step-label">0 / 0</span>
           <div class="speed" id="speed" role="group" aria-label="speed">
             <button type="button" data-speed="0.5">0.5×</button><button type="button" data-speed="1" class="active">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
@@ -109,7 +108,7 @@
       <div id="bits" class="bits" aria-live="polite"></div>
       <div id="stats" class="stats"></div>
       <div id="decode-status" class="decode-status"></div>
-      <button id="btn-receiver" type="button" class="receiver-button" disabled>watch the receiver decode it ▸</button>
+      <button id="btn-receiver" type="button" class="receiver-button" disabled>watch the receiver decode it <span data-icon="arrow"></span></button>
     </section>
 
     <!-- the receiver: the same model turns the bits back into the text -->
@@ -121,10 +120,10 @@
             <div class="anim-sub">has only the bits and the same encoder. In each row, the green dot (the received number) lands in one box: that box's symbol comes next.</div></div>
         </div>
         <div class="playback" aria-label="receiver playback">
-          <button id="recv-replay" type="button" title="decode again from the start">&#8634;</button>
-          <button id="recv-play" type="button" class="play" title="play / pause">&#9654;</button>
+          <button id="recv-replay" type="button" title="decode again from the start"><span data-icon="replay"></span></button>
+          <button id="recv-play" type="button" class="play" title="play / pause"><span data-icon="play"></span></button>
           <span id="recv-step" class="step-label">0 / 0</span>
-          <button id="recv-close" type="button" class="anim-close" title="close">&times;</button>
+          <button id="recv-close" type="button" class="anim-close" title="close"><span data-icon="close"></span></button>
         </div>
       </div>
       <div class="received">

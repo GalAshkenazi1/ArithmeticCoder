@@ -8,8 +8,10 @@ import { displayChar, displaySymbol, escapeHtml, formatCost, formatOdds } from "
 import { initGlossary } from "./glossary.js";
 import { SkyZoom } from "./sky-zoom.js";
 import { drawSky } from "./sky.js";
+import { icon, hydrateIcons } from "./icons.js";
 
 drawSky(document.querySelector("canvas.sky"));
+hydrateIcons();
 
 const HAMLET = "To be, or not to be, that is the question:";
 const CHAR_EXAMPLES = ["Unbelievably lovely!", "the weather", "café", "Grüße 👋"];  // one text for bytes and symbols
@@ -79,7 +81,7 @@ function chips(container, items, buttonFor) {
 
 // ---- the first screen: the dive, on the famous line and then on your own text ---------------------
 
-const hero = new SkyZoom($("hero-dive"), { readout: $("hero-readout"), caption: $("hero-step") });
+const hero = new SkyZoom($("hero-dive"), { readout: $("hero-readout"), caption: $("hero-step"), scale: $("hero-scale") });
 let heroToken = 0;
 
 /** Dive into text with the Shakespearian encoder, or the Web Byte one when Shakespeare can't spell it. */
@@ -271,25 +273,30 @@ async function showGuess(modelId) {
 
 // ---- 5. all together: "Word", step by step --------------------------------------------------------
 
-const together = new SkyZoom($("together-dive"), { readout: $("together-readout"), caption: $("together-step") });
+/** One line of the narration: the symbol, its odds and cost, and the bits it sent. */
+const narrationItem = (t) => `<li><b class="sym">${escapeHtml(t.symbol)}</b> ${escapeHtml(formatOdds(t.prob))} → ${formatCost(t.prob)} · ` +
+  `<span class="${t.bits_added ? "" : "free"}">${t.bits_added} bit${t.bits_added === 1 ? "" : "s"} sent</span></li>`;
+const narrationTotal = (r) => `<li class="total">total: <b>${r.stats.payload_bits} bits</b> instead of ${r.stats.utf8_bits}</li>`;
+
+/** The chapter's resting state: the whole dive done, every line narrated (it replays when seen). */
+async function showTogetherDone() {
+  let r;
+  try { r = await encode("shakespeare_char", "Word"); } catch { return; }
+  together.setResult(r, byId("shakespeare_char"));
+  together.show(r.trace.length);
+  $("narration").innerHTML = r.trace.map(narrationItem).join("") + narrationTotal(r);
+}
+
+const together = new SkyZoom($("together-dive"), { readout: $("together-readout"), caption: $("together-step"), scale: $("together-scale") });
 const playTogether = player("together", async (stale) => {
   let r;
   try { r = await encode("shakespeare_char", "Word"); } catch (e) { $("narration").textContent = e.message; return; }
   if (stale()) return;
   $("narration").innerHTML = "";
   together.setResult(r, byId("shakespeare_char"));
-  await together.play(stale, (i) => {
-    const t = r.trace[i];
-    const li = document.createElement("li");
-    li.innerHTML = `<b class="sym">${escapeHtml(t.symbol)}</b> ${escapeHtml(formatOdds(t.prob))} → ${formatCost(t.prob)} · ` +
-      `<span class="${t.bits_added ? "" : "free"}">${t.bits_added} bit${t.bits_added === 1 ? "" : "s"} sent</span>`;
-    $("narration").appendChild(li);
-  });
+  await together.play(stale, (i) => $("narration").insertAdjacentHTML("beforeend", narrationItem(r.trace[i])));
   if (stale()) return;
-  const li = document.createElement("li");
-  li.className = "total";
-  li.innerHTML = `total: <b>${r.stats.payload_bits} bits</b> instead of ${r.stats.utf8_bits}`;
-  $("narration").appendChild(li);
+  $("narration").insertAdjacentHTML("beforeend", narrationTotal(r));
 });
 
 // ---- 6. a fair comparison: symbols vs bits --------------------------------------------------------
@@ -332,7 +339,7 @@ function renderFamilies() {
     return `<a class="family-card" href="encoders.html#${f.id}" style="--fam:var(--fam-${f.id})">
         <span class="family-title">${escapeHtml(f.title)}</span><span class="family-tagline">${escapeHtml(f.tagline)}</span>
         <span class="family-faces">${members.map((m) => `<span class="avatar" title="${escapeHtml(persona(m).title)}">${avatarSvg(m)}</span>`).join("")}</span>
-        <span class="family-count">${members.length} encoder${members.length === 1 ? "" : "s"} ▸</span></a>`;
+        <span class="family-count">${members.length} encoder${members.length === 1 ? "" : "s"} ${icon("arrow")}</span></a>`;
   }).join("");
 }
 
@@ -357,11 +364,15 @@ async function init() {
   $("guess-who").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => showGuess(b.dataset.id)));
 
   players.hero();
-  onView($("stage-chars"), () => { players.chars(); startCutCycle(); });
+  // every chapter shows its finished state from the start; the animated ones replay when seen
+  players.chars();
+  startCutCycle();
+  playHalving();
+  showGuess(GUESSERS[0]);
+  showTogetherDone();
+  playFair();
   onView($("stage-bits"), playHalving);
-  onView($("stage-guess"), () => showGuess(GUESSERS[0]));
   onView($("stage-together"), playTogether);
-  onView($("stage-fair"), playFair);
 }
 
 init();

@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fewer bits, by guessing the next letter</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2305070d'/%3E%3Crect x='3.5' y='3.5' width='9' height='9' fill='none' stroke='%23d9a441'/%3E%3Ccircle cx='8' cy='8' r='1.8' fill='%23d9a441'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#05070d">
@@ -29,11 +27,10 @@
   <!-- the first screen: the range zooming into the sky, on a famous line, then on your own text -->
   <section class="hero" aria-label="the dive">
     <div class="plate hero-plate">
-      <div class="plate-caption hero-caption"><span>Observing with <b id="hero-model">the Shakespearian Encoder</b></span>
-        <span id="hero-step" class="dive-caption" aria-live="off"></span></div>
-      <div id="hero-dive" class="dive hero-dive"></div>
+      <div class="plate-caption hero-caption"><span>Observing with <b id="hero-model">the Shakespearian Encoder</b></span></div>
+      <div id="hero-dive" class="dive hero-dive"><span id="hero-step" class="dive-caption" aria-live="off"></span>
+        <div class="dive-furniture"><span class="scalebar" id="hero-scale"></span><span class="compass" aria-hidden="true"><i>N</i><i>E</i></span></div></div>
       <div id="hero-readout" class="dive-readout hero-readout" aria-live="polite"></div>
-      <span class="compass hero-compass" aria-hidden="true"><i>N</i><i>E</i></span>
     </div>
     <div class="hero-text">
       <h1>Fewer bits, by guessing the next letter</h1>
@@ -45,7 +42,7 @@
           <button type="submit" class="btn primary">Dive</button></div>
         <p id="hero-note" class="hero-note" role="status"></p>
       </form>
-      <div class="hero-links"><a class="btn" href="#chars">How it works ↓</a><a class="btn" href="encode.html">Open the full encoder ▸</a></div>
+      <div class="hero-links"><a class="btn" href="#chars">How it works <span data-icon="down"></span></a><a class="btn" href="encode.html">Open the full encoder <span data-icon="arrow"></span></a></div>
     </div>
   </section>
 
@@ -67,7 +64,7 @@
       <div class="cut-tabs" id="cut-tabs" role="tablist" aria-label="how to cut the text"></div>
       <div class="cut-text" id="cut-text"></div>
       <div class="counter" id="cut-counter"></div>
-      <button type="button" class="replay" data-replay="chars">↺ replay</button>
+      <button type="button" class="replay" data-replay="chars"><span data-icon="replay"></span>replay</button>
     </div>
   </section>
 
@@ -81,7 +78,7 @@
       <div class="stage-step plate-caption first">Finding one point, a half at a time</div>
       <div class="halving" id="halving"></div>
       <div class="halving-out" id="halving-out"></div>
-      <button type="button" class="replay" data-replay="bits">↺ replay</button>
+      <button type="button" class="replay" data-replay="bits"><span data-icon="replay"></span>replay</button>
       <div class="odds">
         <label for="odds-slider">The model gives the next symbol a chance of <b id="odds-label"></b></label>
         <input id="odds-slider" type="range" min="0" max="400" value="120">
@@ -116,11 +113,12 @@
       <ol class="narration" id="narration"></ol>
     </div>
     <div class="stage plate" id="stage-together">
-      <div class="plate-caption"><span>“Word”, by the Shakespearian Encoder</span><span id="together-step" class="dive-caption"></span></div>
-      <div id="together-dive" class="dive together-dive"></div>
+      <div class="plate-caption"><span>“Word”, by the Shakespearian Encoder</span></div>
+      <div id="together-dive" class="dive together-dive"><span id="together-step" class="dive-caption"></span>
+        <div class="dive-furniture"><span class="scalebar" id="together-scale"></span><span class="compass" aria-hidden="true"><i>N</i><i>E</i></span></div></div>
       <div id="together-readout" class="dive-readout"></div>
-      <div class="stage-foot"><button type="button" class="replay inline" data-replay="together">↺ replay</button>
-        <a href="encode.html?model=shakespeare_char&amp;text=Word">open it on the Encode page ▸</a></div>
+      <div class="stage-foot"><button type="button" class="replay inline" data-replay="together"><span data-icon="replay"></span>replay</button>
+        <a href="encode.html?model=shakespeare_char&amp;text=Word">open it on the Encode page <span data-icon="arrow"></span></a></div>
     </div>
   </section>
 
@@ -133,7 +131,7 @@
     <div class="stage plate" id="stage-fair">
       <p class="fair-text">“To be, or not to be, that is the question:” <span class="muted">(42 characters)</span></p>
       <div class="fair-rows" id="fair-rows"></div>
-      <button type="button" class="replay" data-replay="fair">↺ replay</button>
+      <button type="button" class="replay" data-replay="fair"><span data-icon="replay"></span>replay</button>
     </div>
   </section>
 
@@ -142,9 +140,9 @@
     <h2>Four families of encoders</h2>
     <div class="families" id="intro-families"></div>
     <div class="hero-buttons center">
-      <a class="btn primary" href="encode.html">Encode your own text ▸</a>
-      <a class="btn" href="compare.html">Compare two encoders ▸</a>
-      <a class="btn" href="encoders.html">Meet the encoders ▸</a>
+      <a class="btn primary" href="encode.html">Encode your own text <span data-icon="arrow"></span></a>
+      <a class="btn" href="compare.html">Compare two encoders <span data-icon="arrow"></span></a>
+      <a class="btn" href="encoders.html">Meet the encoders <span data-icon="arrow"></span></a>
     </div>
   </section>
 </div>

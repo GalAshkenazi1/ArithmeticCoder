@@ -80,3 +80,15 @@ def test_icons_and_theme_colour_are_the_deep_field():
         html = (FRONTEND / page).read_text(encoding="utf-8")
         assert "%237b6ee6" not in html, f"{page} still has the old violet favicon"
         assert '<meta name="theme-color" content="#05070d">' in html, page
+
+
+GLYPH_ICONS = ["↺", "◀", "▶", "❚", "⇅", "▸", "▾", "✓", "↓", "&#8634;", "&#9664;", "&#9654;", "&#10074;", "&#9662;", "&times;"]
+
+
+def test_icons_are_drawn_not_glyphs():
+    files = [FRONTEND / p for p in PAGES] + [FRONTEND / "js" / n for n in
+             ("main.js", "compare.js", "encoder-picker.js", "encoders-page.js", "intro.js", "output.js", "tour.js")]
+    for path in files:
+        text = re.sub(r"/\*.*?\*/|//[^\n]*|<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)
+        found = [g for g in GLYPH_ICONS if g in text]
+        assert not found, f"{path.name}: {found}"

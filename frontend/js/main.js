@@ -14,8 +14,10 @@ import { Output } from "./output.js";
 import { Tour } from "./tour.js";
 import { initViewToggle } from "./view-mode.js";
 import { drawSky } from "./sky.js";
+import { icon, hydrateIcons } from "./icons.js";
 
 drawSky(document.querySelector("canvas.sky"));
+hydrateIcons();
 
 const FIRST_TEXT = "Word";  // the PDF's example word
 const ANY_TEXT = ["web_bytes", "gpt2", "uniform_bytes"];  // offered when an encoder can't take the text
@@ -35,7 +37,7 @@ initGlossary();
 initViewToggle($("view-toggle"));
 const ladder = new Ladder($("ladder"));
 const receiver = new Ladder($("receiver-ladder"), { mode: "decode" });
-const sky = new SkyZoom($("vf-dive"), { readout: $("vf-readout"), caption: $("vf-caption") });
+const sky = new SkyZoom($("vf-dive"), { readout: $("vf-readout"), caption: $("vf-caption"), scale: $("vf-scale") });
 const graph = new BpcGraph($("graph"), $("graph-svg"), $("graph-tooltip"), { onSeek: seek });
 const output = new Output({ bits: $("bits"), stats: $("stats"), decodeStatus: $("decode-status"), copy: $("btn-copy") });
 const picker = new EncoderPicker(
@@ -53,7 +55,7 @@ function syncCursor() {
   output.setCursor(ladder.count);
   renderHeadline();
   $("step-label").textContent = `${ladder.count} / ${total()}`;
-  $("btn-play").innerHTML = state.playing ? "&#10074;&#10074;" : "&#9654;";
+  $("btn-play").innerHTML = icon(state.playing ? "pause" : "play");
   $("btn-play").title = state.playing ? "pause" : "play";
 }
 
@@ -218,13 +220,13 @@ function recvSync() {
   const r = state.result;
   const count = receiver.count;
   $("recv-step").textContent = `${count} / ${recvTotal()} symbols`;
-  $("recv-play").innerHTML = state.recvPlaying ? "&#10074;&#10074;" : "&#9654;";
+  $("recv-play").innerHTML = icon(state.recvPlaying ? "pause" : "play");
   if (!r) return;
   const chars = [...r.text];
   const done = count ? r.trace[count - 1].char_end : 0;
   const start = count ? r.trace[count - 1].char_start : 0;
   $("recv-text").innerHTML = `${escapeHtml(chars.slice(0, start).join(""))}<span class="latest">${escapeHtml(chars.slice(start, done).join(""))}</span>` +
-    (count >= recvTotal() ? ' <span class="ok">✓ the whole text</span>' : '<span class="caret">▍</span>');
+    (count >= recvTotal() ? ` <span class="ok">${icon("check")} the whole text</span>` : '<span class="caret">▍</span>');
 }
 
 async function recvPlayTo(target) {

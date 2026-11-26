@@ -56,8 +56,8 @@ function sideRow(side, c, chars) {
 export class MirrorChart {
   static M = { left: 34, right: 10, top: 10, bottom: 10, band: 30 };
 
-  constructor(scroller, svg, tooltip, { onSeek } = {}) {
-    Object.assign(this, { scroller, svg, tooltip, onSeek: onSeek ?? (() => {}) });
+  constructor(scroller, svg, tooltip, { onSeek, hint = null } = {}) {
+    Object.assign(this, { scroller, svg, tooltip, hint, onSeek: onSeek ?? (() => {}) });
     this.sides = { top: null, bottom: null };
     this.chars = [];
     this.hover = -1;
@@ -127,6 +127,10 @@ export class MirrorChart {
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.replaceChildren();
     const right = width - M.right;
+    // wider than its box: say so, and fade the edge until the end is in view
+    const more = width > this.scroller.clientWidth + 2;
+    this.scroller.classList.toggle("more-right", more && this.scroller.scrollLeft + this.scroller.clientWidth < width - 2);
+    if (this.hint) this.hint.hidden = !more;
 
     // grid both ways from the text band, and the plain-byte reference
     for (let v = 4; v <= max; v += 4) {

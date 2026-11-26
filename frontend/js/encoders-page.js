@@ -7,8 +7,10 @@ import { FAMILIES, avatarSvg, familyOf, persona, sortModels, tokenizerLabel } fr
 import { escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
 import { drawSky } from "./sky.js";
+import { icon, hydrateIcons } from "./icons.js";
 
 drawSky(document.querySelector("canvas.sky"));
+hydrateIcons();
 
 /** How each kind of tokenizer cuts text (a family shows the kinds it contains). */
 const KINDS = {
@@ -111,10 +113,10 @@ function renderFamilyCards() {
   $("families").querySelectorAll(".family-card").forEach((el) => el.addEventListener("click", () => selectFamily(el.dataset.family)));
 }
 
-function kindFacts(kind) {
+function kindFacts(kind, i, kinds) {
   const k = KINDS[kind];
   return `<article class="kind-facts">
-      <h4>${escapeHtml(k.title)}</h4>
+      ${kinds.length > 1 ? `<h4>${escapeHtml(k.title)}</h4>` : ""}
       <dl>
         <div><dt>one symbol</dt><dd>${escapeHtml(k.symbol)}</dd></div>
         <div><dt>alphabet</dt><dd>${escapeHtml(k.alphabet)}</dd></div>
@@ -132,9 +134,8 @@ function memberCard(model) {
   return `<button type="button" class="member" data-id="${model.id}" ${model.available ? "" : "disabled"}>
       <span class="avatar">${avatarSvg(model)}</span>
       <span class="member-text">
-        <span class="cat-no">${catalogueNo(model)}</span>
         <span class="title">${escapeHtml(p.title)}</span>
-        <span class="meta">${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))}</span>
+        <span class="meta"><span class="cat-no">${catalogueNo(model)}</span> · ${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))}</span>
         <span class="meta">${escapeHtml(facts || model.description)}</span>
       </span>
     </button>`;
@@ -198,9 +199,8 @@ function renderDetail(model) {
     <header class="detail-head">
       <span class="avatar big">${avatarSvg(model)}</span>
       <div>
-        <p class="cat-no">${catalogueNo(model)} · ${escapeHtml(familyOf(model).title)}</p>
         <h2>${escapeHtml(p.title)}</h2>
-        <p class="sub">${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))} · ${escapeHtml(familyOf(model).title)} family</p>
+        <p class="sub"><span class="cat-no">${catalogueNo(model)}</span> · ${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))} · ${escapeHtml(familyOf(model).title)} family</p>
         <p class="desc">${escapeHtml(model.description)}</p>
       </div>
     </header>
@@ -228,8 +228,8 @@ function exampleCard(model, text, i) {
       <div class="example-text">${escapeHtml(text)}</div>
       <div class="example-foot">
         <span class="example-stats" id="stats-${i}">encoding…</span>
-        <span class="example-links"><a href="${escapeHtml(encodeUrl)}">watch it encode ▸</a>${partner
-          ? `<a href="${escapeHtml(compareUrl)}">compare with the ${escapeHtml(persona(partner).title)} ▸</a>` : ""}</span>
+        <span class="example-links"><a href="${escapeHtml(encodeUrl)}">watch it encode ${icon("arrow")}</a>${partner
+          ? `<a href="${escapeHtml(compareUrl)}">compare with the ${escapeHtml(persona(partner).title)} ${icon("arrow")}</a>` : ""}</span>
       </div>
     </article>`;
 }

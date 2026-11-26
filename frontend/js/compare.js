@@ -15,8 +15,10 @@ import { Ladder } from "./ladder.js";
 import { initViewToggle } from "./view-mode.js";
 import { drawSky } from "./sky.js";
 import { C } from "./theme.js";
+import { icon, hydrateIcons } from "./icons.js";
 
 drawSky(document.querySelector("canvas.sky"));
+hydrateIcons();
 
 // series colours: the categorical palette's first two dark steps (validated on this surface).
 // The colour belongs to the side (top / bottom), so swapping encoders swaps their colours with them.
@@ -63,7 +65,7 @@ const other = (side) => (side.key === "top" ? sides.bottom : sides.top);
 
 initGlossary();
 initViewToggle($("view-toggle"));
-const mirror = new MirrorChart($("mirror-scroll"), $("mirror-svg"), $("mirror-tooltip"), { onSeek: seekFromChart });
+const mirror = new MirrorChart($("mirror-scroll"), $("mirror-svg"), $("mirror-tooltip"), { onSeek: seekFromChart, hint: $("mirror-hint") });
 const cumulative = new CumulativeChart($("cum-area"), $("cum-svg"), $("cum-tooltip"), { onSeek: (c) => seekFromChart(c) });
 const ladder = new Ladder($("ladder"));
 
@@ -276,10 +278,10 @@ function syncCursor() {
   const side = animSide();
   const count = ladder.count;
   $("step-label").textContent = `${count} / ${animTotal()} symbols`;
-  $("btn-play").innerHTML = anim.playing ? "&#10074;&#10074;" : "&#9654;";
+  $("btn-play").innerHTML = icon(anim.playing ? "pause" : "play");
   for (const s of both()) {
     const playing = anim.side === s.key && anim.playing;
-    $(`play-${s.key}`).innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+    $(`play-${s.key}`).innerHTML = icon(playing ? "pause" : "play");
     $(`play-${s.key}`).classList.toggle("active", anim.side === s.key);
   }
   if (!side?.result || !count) {

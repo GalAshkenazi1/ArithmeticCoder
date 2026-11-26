@@ -51,8 +51,8 @@ const hash = (s) => {
 
 export class SkyZoom {
   /** container: the element the canvas fills. readout / caption: elements this writes into. */
-  constructor(container, { readout = null, caption = null } = {}) {
-    Object.assign(this, { container, readout, caption });
+  constructor(container, { readout = null, caption = null, scale = null } = {}) {
+    Object.assign(this, { container, readout, caption, scale });
     this.canvas = document.createElement("canvas");
     this.canvas.className = "dive-canvas";
     this.canvas.setAttribute("role", "img");
@@ -183,6 +183,7 @@ export class SkyZoom {
     const { ctx, w, h } = this._size();
     ctx.clearRect(0, 0, w, h);
     if (!this.result || !this.result.trace.length) return;
+    if (state.done) { this._drawDone(ctx, w, h); return; }
     const { i, view, appear, chosen, next } = state;
     const t = this.result.trace[i];
     const x0 = w * MARGIN, x1 = w * (1 - MARGIN);
@@ -256,6 +257,55 @@ export class SkyZoom {
     ctx.restore();
   }
 
+  /**
+   * The resting state once every symbol is in: the last few symbols' slices as nested gold frames,
+   * each to scale inside the one before (the newest brightest), over the dimmed candidates of the
+   * first of them, with the final point marked. Earlier frames are far larger than the view.
+   */
+  _drawDone(ctx, w, h) {
+    const trace = this.result.trace;
+    const N = trace.length;
+    const v = Math.max(0, N - 3);
+    const x0 = w * MARGIN, x1 = w * (1 - MARGIN);
+    const X = (rel) => x0 + rel * (x1 - x0);
+    const ink = hexRgb(C.ink), star = hexRgb(C.star), gold = C.gold;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0 - 2, 0, x1 - x0 + 4, h);
+    ctx.clip();
+    for (const s of this._field(v)) drawStar(ctx, X(s.x), s.y * h, s.r, ink, s.a);
+    ctx.font = `500 ${w < 520 ? 12 : 13}px ${C.mono}`;
+    ctx.textAlign = "center";
+    for (const seg of trace[v].top_segments) {
+      if (seg.char === null) continue;
+      const mid = X((seg.rel_start + seg.rel_end) / 2);
+      const y = h * (0.28 + 0.44 * ((hash(`${v}:${seg.char}`) % 1000) / 1000));
+      const r = Math.min(14, 1 + 22 * Math.sqrt(seg.prob));
+      drawStar(ctx, mid, y, r, star, 0.3 + 0.3 * Math.sqrt(seg.prob));
+    }
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(X(0)) + 0.5, 8.5, Math.round(X(1) - X(0)), h - 17);
+    let a = 0, b = 1;
+    ctx.textAlign = "left";
+    for (let j = v; j < N; j++) {
+      const t = trace[j];
+      [a, b] = [a + t.sub_l_rel * (b - a), a + t.sub_h_rel * (b - a)];
+      const depth = j - v + 1, levels = N - v;
+      const inset = 8 + depth * h * 0.07;
+      const xa = X(a), xb = Math.max(X(b), xa + 3);
+      ctx.globalAlpha = 0.35 + 0.65 * (depth / levels);
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = j === N - 1 ? 1.75 : 1.25;
+      ctx.strokeRect(xa + 0.5, inset + 0.5, xb - xa - 1, h - 2 * inset - 1);
+      ctx.fillStyle = gold;
+      ctx.fillText(displaySymbol(t.symbol), xa + 4, inset - 6 > 14 ? inset - 6 : inset + 16);
+      ctx.globalAlpha = 1;
+      if (j === N - 1) drawStar(ctx, (xa + xb) / 2, h / 2, 4, hexRgb(gold), 1, 22);
+    }
+    ctx.restore();
+  }
+
   // ---- the caption and the readout ---------------------------------------------------------------
 
   _texts() {
@@ -276,6 +326,12 @@ export class SkyZoom {
       } else {
         this.caption.innerHTML = `<b>${escapeHtml(r.text)}</b> in <b>${r.stats.payload_bits} bits</b>, not ${r.stats.utf8_bits}`;
       }
+    }
+    if (this.scale) {  // the frame's width: the range still possible, as a power of two
+      // at rest after the last symbol, the view is three symbols back (see _drawDone)
+      const viewStep = n === r.trace.length ? Math.max(0, n - 3) : n;
+      const log2 = viewStep ? r.trace[viewStep - 1].log2_width_after : 0;
+      this.scale.innerHTML = viewStep ? `frame = 2<sup>−${Math.abs(log2).toFixed(1)}</sup> of the line` : "frame = the whole line [0, 1)";
     }
     if (this.readout) {
       const { fixed, open } = readoutParts(last?.running_bits ?? "", last?.shared_prefix_bits ?? 0);

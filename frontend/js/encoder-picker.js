@@ -2,6 +2,7 @@
 
 import { FAMILIES, avatarSvg, persona, sortModels, tokenizerLabel } from "./encoders.js";
 import { escapeHtml } from "./format.js";
+import { icon } from "./icons.js";
 
 export class EncoderPicker {
   constructor({ card, menu, avatar, name, sub }, { onSelect }) {
@@ -84,7 +85,7 @@ export function pickerElements(container) {
   container.innerHTML = `<button type="button" class="encoder-card" aria-haspopup="listbox" aria-expanded="false">
       <span class="avatar"></span>
       <span class="encoder-text"><span class="encoder-name"></span><span class="encoder-sub"></span></span>
-      <span class="chevron" aria-hidden="true">&#9662;</span>
+      <span class="chevron" aria-hidden="true">${icon("chevron")}</span>
     </button>
     <div class="encoder-menu" role="listbox" hidden></div>`;
   const q = (selector) => container.querySelector(selector);
