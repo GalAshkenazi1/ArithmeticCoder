@@ -2,7 +2,6 @@
 // a check that decoding those bits alone gives back the exact text.
 
 import { escapeHtml } from "./format.js";
-import { icon } from "./icons.js";
 
 export class Output {
   constructor({ bits, stats, decodeStatus, copy }) {
@@ -62,7 +61,7 @@ export class Output {
     else if (state === "running") el.textContent = "checking: decoding the bits…";
     else if (state.ok) {
       el.classList.add("ok");
-      el.innerHTML = `${icon("check")} the receiver decodes these ${this.result.bits.length} bits (plus the symbol count) back into exactly your text`;
+      el.textContent = `✓ the receiver decodes these ${this.result.bits.length} bits (plus the symbol count) back into exactly your text`;
     } else {
       el.classList.add("bad");
       el.textContent = `✗ ${state.error}`;

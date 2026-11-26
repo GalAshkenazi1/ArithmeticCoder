@@ -13,17 +13,10 @@ import { displayChar, escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
 import { Ladder } from "./ladder.js";
 import { initViewToggle } from "./view-mode.js";
-import { drawSky } from "./sky.js";
-import { C } from "./theme.js";
-import { icon, hydrateIcons } from "./icons.js";
-
-drawSky(document.querySelector("canvas.sky"));
-hydrateIcons();
 
 // series colours: the categorical palette's first two dark steps (validated on this surface).
 // The colour belongs to the side (top / bottom), so swapping encoders swaps their colours with them.
-// one colour per side, from the stylesheet (theme.js): swapping encoders swaps their colours with them
-const COLORS = { get top() { return C.sideA; }, get bottom() { return C.sideB; } };
+const COLORS = { top: "#3987e5", bottom: "#d95926" };
 const DEFAULTS = { top: "web_words", bottom: "shakespeare_char" };
 const EXAMPLES = [
   { label: "Shakespeare", text: "To be, or not to be, that is the question:",
@@ -65,7 +58,7 @@ const other = (side) => (side.key === "top" ? sides.bottom : sides.top);
 
 initGlossary();
 initViewToggle($("view-toggle"));
-const mirror = new MirrorChart($("mirror-scroll"), $("mirror-svg"), $("mirror-tooltip"), { onSeek: seekFromChart, hint: $("mirror-hint") });
+const mirror = new MirrorChart($("mirror-scroll"), $("mirror-svg"), $("mirror-tooltip"), { onSeek: seekFromChart });
 const cumulative = new CumulativeChart($("cum-area"), $("cum-svg"), $("cum-tooltip"), { onSeek: (c) => seekFromChart(c) });
 const ladder = new Ladder($("ladder"));
 
@@ -278,10 +271,10 @@ function syncCursor() {
   const side = animSide();
   const count = ladder.count;
   $("step-label").textContent = `${count} / ${animTotal()} symbols`;
-  $("btn-play").innerHTML = icon(anim.playing ? "pause" : "play");
+  $("btn-play").innerHTML = anim.playing ? "&#10074;&#10074;" : "&#9654;";
   for (const s of both()) {
     const playing = anim.side === s.key && anim.playing;
-    $(`play-${s.key}`).innerHTML = icon(playing ? "pause" : "play");
+    $(`play-${s.key}`).innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
     $(`play-${s.key}`).classList.toggle("active", anim.side === s.key);
   }
   if (!side?.result || !count) {

@@ -6,8 +6,14 @@
 // Both show a tooltip on hover, seek on click, and mark where the open animation is.
 
 import { displayChar, escapeHtml, svgEl, textWidth } from "./format.js";
-import { C } from "./theme.js";
 
+const INK = "#f0efec";
+const INK_2 = "#c3c2b7";
+const MUTED = "#898781";
+const GRID = "#1f2735";
+const BASELINE = "#383835";
+const SURFACE = "#0e1420";
+const TEXT_PINK = "#e879b9";
 const RAW_BITS = 8;
 const MIN_CELL = 11;  // px per character; longer texts scroll sideways
 
@@ -56,8 +62,8 @@ function sideRow(side, c, chars) {
 export class MirrorChart {
   static M = { left: 34, right: 10, top: 10, bottom: 10, band: 30 };
 
-  constructor(scroller, svg, tooltip, { onSeek, hint = null } = {}) {
-    Object.assign(this, { scroller, svg, tooltip, hint, onSeek: onSeek ?? (() => {}) });
+  constructor(scroller, svg, tooltip, { onSeek } = {}) {
+    Object.assign(this, { scroller, svg, tooltip, onSeek: onSeek ?? (() => {}) });
     this.sides = { top: null, bottom: null };
     this.chars = [];
     this.hover = -1;
@@ -127,38 +133,34 @@ export class MirrorChart {
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.replaceChildren();
     const right = width - M.right;
-    // wider than its box: say so, and fade the edge until the end is in view
-    const more = width > this.scroller.clientWidth + 2;
-    this.scroller.classList.toggle("more-right", more && this.scroller.scrollLeft + this.scroller.clientWidth < width - 2);
-    if (this.hint) this.hint.hidden = !more;
 
     // grid both ways from the text band, and the plain-byte reference
     for (let v = 4; v <= max; v += 4) {
       for (const [y, anchor] of [[midTop - h(v), "up"], [midBottom + h(v), "down"]]) {
-        svg.appendChild(svgEl("line", { x1: M.left, x2: right, y1: y, y2: y, stroke: v === RAW_BITS ? C.muted : C.line,
+        svg.appendChild(svgEl("line", { x1: M.left, x2: right, y1: y, y2: y, stroke: v === RAW_BITS ? MUTED : GRID,
           "stroke-dasharray": v === RAW_BITS ? "5 4" : "", "stroke-width": v === RAW_BITS ? 1.1 : 1 }));
-        svg.appendChild(svgEl("text", { x: M.left - 6, y: y + 3.5, "text-anchor": "end", "font-size": 10, fill: C.muted,
+        svg.appendChild(svgEl("text", { x: M.left - 6, y: y + 3.5, "text-anchor": "end", "font-size": 10, fill: MUTED,
           "data-side": anchor }, String(v)));
       }
     }
-    for (const y of [midTop, midBottom]) svg.appendChild(svgEl("line", { x1: M.left, x2: right, y1: y, y2: y, stroke: C.line2 }));
+    for (const y of [midTop, midBottom]) svg.appendChild(svgEl("line", { x1: M.left, x2: right, y1: y, y2: y, stroke: BASELINE }));
 
     // hovered column, and the animation's current symbol in the text band
     if (this.hover >= 0) {
-      svg.appendChild(svgEl("rect", { x: x(this.hover), y: M.top, width: cell, height: height - M.top - M.bottom, fill: C.plate2 }));
+      svg.appendChild(svgEl("rect", { x: x(this.hover), y: M.top, width: cell, height: height - M.top - M.bottom, fill: "#1d2638" }));
     }
     // each word, tinted by the encoder that paid less for it (a band behind it, a bar on that side)
     for (const w of this.words ?? []) {
       const side = w.winner && this.sides[w.winner];
       if (!side) continue;
       svg.appendChild(svgEl("rect", { x: x(w.start) + 1, y: midTop + 3, width: (w.end - w.start) * cell - 2, height: M.band - 6,
-        rx: 1, fill: side.color, "fill-opacity": 0.16 }));
+        rx: 4, fill: side.color, "fill-opacity": 0.16 }));
       svg.appendChild(svgEl("rect", { x: x(w.start) + 2, y: w.winner === "top" ? midTop + 3 : midBottom - 5,
         width: (w.end - w.start) * cell - 4, height: 2, rx: 1, fill: side.color }));
     }
     if (this.highlight) {
       svg.appendChild(svgEl("rect", { x: x(this.highlight.start), y: midTop + 2, width: (this.highlight.end - this.highlight.start) * cell,
-        height: M.band - 4, rx: 1, fill: C.gold, "fill-opacity": 0.25 }));
+        height: M.band - 4, rx: 4, fill: "rgba(144,133,233,0.28)" }));
     }
 
     // bars: one per symbol group, above the text for the top encoder and below it for the bottom one
@@ -173,10 +175,10 @@ export class MirrorChart {
         const tip = up ? base - h(group.perChar) : base + h(group.perChar);
         const lit = this.highlight?.side === key && this.highlight.start === group.start;
         svg.appendChild(svgEl("path", { d: barPath(x0, w, base, tip), fill: side.color,
-          "fill-opacity": this.highlight && !lit ? 0.45 : 0.9, stroke: lit ? C.ink : "none", "stroke-width": 1.5 }));
+          "fill-opacity": this.highlight && !lit ? 0.45 : 0.9, stroke: lit ? INK : "none", "stroke-width": 1.5 }));
         if (group.perChar > max) {
           svg.appendChild(svgEl("text", { x: x0 + w / 2, y: up ? tip - 3 : tip + 10, "text-anchor": "middle", "font-size": 8,
-            fill: C.ink2 }, up ? "▲" : "▼"));
+            fill: INK_2 }, up ? "▲" : "▼"));
         }
       }
     }
@@ -186,24 +188,24 @@ export class MirrorChart {
       const w = textWidth(text, 10, false) + 8;
       const lx = Math.min(right, this.scroller.scrollLeft + this.scroller.clientWidth - M.right) - w;
       const ly = midTop - h(RAW_BITS);
-      svg.appendChild(svgEl("rect", { x: lx, y: ly - 14, width: w, height: 13, rx: 1, fill: C.plate2, "fill-opacity": 0.88 }));
-      svg.appendChild(svgEl("text", { x: lx + w - 4, y: ly - 4, "text-anchor": "end", "font-size": 10, fill: C.muted }, text));
+      svg.appendChild(svgEl("rect", { x: lx, y: ly - 14, width: w, height: 13, rx: 3, fill: SURFACE, "fill-opacity": 0.88 }));
+      svg.appendChild(svgEl("text", { x: lx + w - 4, y: ly - 4, "text-anchor": "end", "font-size": 10, fill: MUTED }, text));
     }
 
     // the text itself, one character per column
     const size = Math.min(15, cell * 1.15);
     this.chars.forEach((ch, i) => svg.appendChild(svgEl("text", {
       x: x(i) + cell / 2, y: midTop + M.band / 2 + size * 0.36, "text-anchor": "middle", "font-size": size,
-      "font-family": C.mono, fill: ch === " " || ch === "\n" ? C.starDim : C.star,
+      "font-family": "ui-monospace, Consolas, monospace", fill: ch === " " || ch === "\n" ? "#8a4f6e" : TEXT_PINK,
     }, displayChar(ch))));
 
     // which encoder is on which side (direct labels, on a backing so bars don't run through them)
     const label = (text, y, color) => {
       const w = textWidth(text, 11, false) + 22;
       const lx = this.scroller.scrollLeft + M.left + 4;
-      svg.appendChild(svgEl("rect", { x: lx, y: y - 11, width: w, height: 16, rx: 1, fill: C.plate2, "fill-opacity": 0.88 }));
-      svg.appendChild(svgEl("rect", { x: lx + 5, y: y - 6.5, width: 9, height: 9, rx: 1, fill: color }));
-      svg.appendChild(svgEl("text", { x: lx + 18, y: y + 1.5, "font-size": 11, fill: C.ink2, "font-weight": 600 }, text));
+      svg.appendChild(svgEl("rect", { x: lx, y: y - 11, width: w, height: 16, rx: 4, fill: SURFACE, "fill-opacity": 0.88 }));
+      svg.appendChild(svgEl("rect", { x: lx + 5, y: y - 6.5, width: 9, height: 9, rx: 2, fill: color }));
+      svg.appendChild(svgEl("text", { x: lx + 18, y: y + 1.5, "font-size": 11, fill: INK_2, "font-weight": 600 }, text));
     };
     if (this.sides.top) label(this.sides.top.short, M.top + 10, this.sides.top.color);
     if (this.sides.bottom) label(this.sides.bottom.short, height - M.bottom - 6, this.sides.bottom.color);
@@ -296,17 +298,17 @@ export class CumulativeChart {
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.replaceChildren();
     for (let v = 0; v <= max + 1e-9; v += step) {
-      svg.appendChild(svgEl("line", { x1: M.left, x2: width - M.right, y1: y(v), y2: y(v), stroke: v ? C.line : C.line2 }));
-      svg.appendChild(svgEl("text", { x: M.left - 6, y: y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: C.muted },
+      svg.appendChild(svgEl("line", { x1: M.left, x2: width - M.right, y1: y(v), y2: y(v), stroke: v ? GRID : BASELINE }));
+      svg.appendChild(svgEl("text", { x: M.left - 6, y: y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: MUTED },
         String(Math.round(v * 10) / 10)));
     }
-    svg.appendChild(svgEl("text", { x: M.left - 6, y: M.top - 12, "text-anchor": "end", "font-size": 10, fill: C.muted }, "bits"));
+    svg.appendChild(svgEl("text", { x: M.left - 6, y: M.top - 12, "text-anchor": "end", "font-size": 10, fill: MUTED }, "bits"));
     const tickStep = n <= 20 ? 5 : n <= 60 ? 10 : n <= 150 ? 25 : 50;
     for (let c = 0; c <= n; c += tickStep) {
-      svg.appendChild(svgEl("text", { x: x(c), y: height - M.bottom + 14, "text-anchor": "middle", "font-size": 10, fill: C.muted }, String(c)));
+      svg.appendChild(svgEl("text", { x: x(c), y: height - M.bottom + 14, "text-anchor": "middle", "font-size": 10, fill: MUTED }, String(c)));
     }
     svg.appendChild(svgEl("text", { x: width - M.right, y: height - M.bottom + 14, "text-anchor": "start", "font-size": 10,
-      fill: C.muted, dx: 6 }, "chars"));
+      fill: MUTED, dx: 6 }, "chars"));
     const len = this.chars.length;
     if (!len) return;
 
@@ -319,7 +321,7 @@ export class CumulativeChart {
       points[exit] = [x(exit - 1 + (max - v0) / (v1 - v0)), y(max)];
     }
     svg.appendChild(svgEl("polyline", { points: points.map((pt) => pt.join(",")).join(" "), fill: "none",
-      stroke: C.muted, "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+      stroke: MUTED, "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
     const ends = [];
     if (exit < 0) ends.push({ text: `plain ${this.utf8[len]}`, y: y(this.utf8[len]), color: null });
     else {
@@ -333,17 +335,17 @@ export class CumulativeChart {
       };
       const short = `plain UTF-8 ↑ ${this.utf8[len]}`;
       const at = place(`plain UTF-8 ↑ (${this.utf8[len]} bits at the end)`) ?? place(short) ?? { text: short, x: M.left + 4, anchor: "start" };
-      svg.appendChild(svgEl("text", { x: at.x, y: M.top + 10, "text-anchor": at.anchor, "font-size": 10, fill: C.muted }, at.text));
+      svg.appendChild(svgEl("text", { x: at.x, y: M.top + 10, "text-anchor": at.anchor, "font-size": 10, fill: MUTED }, at.text));
     }
 
     if (this.marker !== null && this.marker > 0 && this.marker < len) {
-      svg.appendChild(svgEl("line", { x1: x(this.marker), x2: x(this.marker), y1: M.top, y2: y(0), stroke: C.gold,
+      svg.appendChild(svgEl("line", { x1: x(this.marker), x2: x(this.marker), y1: M.top, y2: y(0), stroke: "#9085e9",
         "stroke-dasharray": "3 3" }));
     }
     for (const s of this.series) {
       svg.appendChild(svgEl("polyline", { points: s.cumulative.map((v, c) => `${x(c)},${y(v)}`).join(" "), fill: "none",
         stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round" }));
-      svg.appendChild(svgEl("circle", { cx: x(len), cy: y(s.cumulative[len]), r: 4, fill: s.color, stroke: C.plate2, "stroke-width": 2 }));
+      svg.appendChild(svgEl("circle", { cx: x(len), cy: y(s.cumulative[len]), r: 4, fill: s.color, stroke: SURFACE, "stroke-width": 2 }));
       ends.push({ text: `${s.short} ${s.cumulative[len].toFixed(1)}`, y: y(s.cumulative[len]), color: s.color });
     }
     // line-end labels, nudged apart so they never overlap, kept inside the plot
@@ -351,15 +353,15 @@ export class CumulativeChart {
     for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
     for (let i = ends.length - 1; i >= 0; i--) ends[i].y = Math.min(ends[i].y, i === ends.length - 1 ? y(0) : ends[i + 1].y - 15);
     for (const end of ends) {
-      svg.appendChild(svgEl("text", { x: x(len) + 8, y: end.y + 4, "font-size": 11, fill: end.color ? C.ink2 : C.muted,
+      svg.appendChild(svgEl("text", { x: x(len) + 8, y: end.y + 4, "font-size": 11, fill: end.color ? INK_2 : MUTED,
         "font-weight": end.color ? 600 : 400 }, end.text));
     }
 
     if (this.hover >= 0) {
       const c = this.hover;
-      svg.appendChild(svgEl("line", { x1: x(c), x2: x(c), y1: M.top, y2: y(0), stroke: C.line2 }));
+      svg.appendChild(svgEl("line", { x1: x(c), x2: x(c), y1: M.top, y2: y(0), stroke: "#59647a" }));
       for (const s of this.series) {
-        svg.appendChild(svgEl("circle", { cx: x(c), cy: y(s.cumulative[c]), r: 4, fill: s.color, stroke: C.plate2, "stroke-width": 2 }));
+        svg.appendChild(svgEl("circle", { cx: x(c), cy: y(s.cumulative[c]), r: 4, fill: s.color, stroke: SURFACE, "stroke-width": 2 }));
       }
     }
   }

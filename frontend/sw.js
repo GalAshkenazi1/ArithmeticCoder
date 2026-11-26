@@ -2,10 +2,9 @@
 // Pages, scripts and styles come from the network first (always fresh), and from the cache only
 // when offline. The API (/api/*) is never cached: encoding needs the server.
 
-const CACHE = "arith-v2";
+const CACHE = "arith-v1";
 const CORE = ["./", "encode.html", "compare.html", "encoders.html", "css/app.css", "manifest.webmanifest",
-  "icons/icon-192.png",
-  "fonts/archivo.woff2", "fonts/martian-mono.woff2"];
+  "icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));

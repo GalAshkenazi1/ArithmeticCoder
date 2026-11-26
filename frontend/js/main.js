@@ -9,15 +9,9 @@ import { avatarSvg, persona } from "./encoders.js";
 import { displayChar, escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
 import { Ladder } from "./ladder.js";
-import { SkyZoom } from "./sky-zoom.js";
 import { Output } from "./output.js";
 import { Tour } from "./tour.js";
 import { initViewToggle } from "./view-mode.js";
-import { drawSky } from "./sky.js";
-import { icon, hydrateIcons } from "./icons.js";
-
-drawSky(document.querySelector("canvas.sky"));
-hydrateIcons();
 
 const FIRST_TEXT = "Word";  // the PDF's example word
 const ANY_TEXT = ["web_bytes", "gpt2", "uniform_bytes"];  // offered when an encoder can't take the text
@@ -37,7 +31,6 @@ initGlossary();
 initViewToggle($("view-toggle"));
 const ladder = new Ladder($("ladder"));
 const receiver = new Ladder($("receiver-ladder"), { mode: "decode" });
-const sky = new SkyZoom($("vf-dive"), { readout: $("vf-readout"), caption: $("vf-caption"), scale: $("vf-scale") });
 const graph = new BpcGraph($("graph"), $("graph-svg"), $("graph-tooltip"), { onSeek: seek });
 const output = new Output({ bits: $("bits"), stats: $("stats"), decodeStatus: $("decode-status"), copy: $("btn-copy") });
 const picker = new EncoderPicker(
@@ -50,12 +43,11 @@ const picker = new EncoderPicker(
 const total = () => state.result?.trace.length ?? 0;
 
 function syncCursor() {
-  sky.show(ladder.count, { animate: state.playing, k: Math.min(1, 0.7 / state.speed) });
   graph.setCursor(ladder.count);
   output.setCursor(ladder.count);
   renderHeadline();
   $("step-label").textContent = `${ladder.count} / ${total()}`;
-  $("btn-play").innerHTML = icon(state.playing ? "pause" : "play");
+  $("btn-play").innerHTML = state.playing ? "&#10074;&#10074;" : "&#9654;";
   $("btn-play").title = state.playing ? "pause" : "play";
 }
 
@@ -125,7 +117,6 @@ function renderHeadline() {
 // ---- encoding ------------------------------------------------------------------------------
 
 function setBusy(busy, label = "encoding…") {
-  if (busy) $("vf-caption").textContent = label;  // the viewfinder waits with the same words
   $("busy").hidden = !busy;
   $("busy").textContent = label;
 }
@@ -177,9 +168,7 @@ function applyResult(result) {
   closeReceiver();
   if (state.result?.model_id !== result.model_id) ladder.truncate(0);  // another encoder: start over
   state.result = result;
-  sky.setResult(result, state.model);
   ladder.setData(result.text, result.trace);  // keeps the rows of the unchanged leading symbols
-  sky.show(ladder.count);
   graph.setData(result.text, result.trace);
   output.setData(result);
   $("btn-receiver").disabled = !result.trace.length;
@@ -220,13 +209,13 @@ function recvSync() {
   const r = state.result;
   const count = receiver.count;
   $("recv-step").textContent = `${count} / ${recvTotal()} symbols`;
-  $("recv-play").innerHTML = icon(state.recvPlaying ? "pause" : "play");
+  $("recv-play").innerHTML = state.recvPlaying ? "&#10074;&#10074;" : "&#9654;";
   if (!r) return;
   const chars = [...r.text];
   const done = count ? r.trace[count - 1].char_end : 0;
   const start = count ? r.trace[count - 1].char_start : 0;
   $("recv-text").innerHTML = `${escapeHtml(chars.slice(0, start).join(""))}<span class="latest">${escapeHtml(chars.slice(start, done).join(""))}</span>` +
-    (count >= recvTotal() ? ` <span class="ok">${icon("check")} the whole text</span>` : '<span class="caret">▍</span>');
+    (count >= recvTotal() ? ' <span class="ok">✓ the whole text</span>' : '<span class="caret">▍</span>');
 }
 
 async function recvPlayTo(target) {
@@ -295,19 +284,9 @@ const tour = new Tour([
 function maybeStartTour() {
   if (tour.seen || tour.index >= 0 || maybeStartTour.started) return;
   maybeStartTour.started = true;
-  setTimeout(() => { if (ladder.count) startTour(); else maybeStartTour.started = false; }, 1800);
+  setTimeout(() => { if (ladder.count) tour.start(); else maybeStartTour.started = false; }, 1800);
 }
-function startTour() {
-  showSettings(true);  // phones fold the secondary controls away; the tour points at them
-  tour.start();
-}
-$("btn-tour").addEventListener("click", startTour);
-
-function showSettings(on) {
-  $("encode-main").classList.toggle("show-settings", on);
-  $("btn-settings").setAttribute("aria-expanded", String(on));
-}
-$("btn-settings").addEventListener("click", () => showSettings(!$("encode-main").classList.contains("show-settings")));
+$("btn-tour").addEventListener("click", () => tour.start());
 
 // ---- start -----------------------------------------------------------------------------------
 

@@ -6,11 +6,6 @@ import * as api from "./api.js";
 import { FAMILIES, avatarSvg, familyOf, persona, sortModels, tokenizerLabel } from "./encoders.js";
 import { escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
-import { drawSky } from "./sky.js";
-import { icon, hydrateIcons } from "./icons.js";
-
-drawSky(document.querySelector("canvas.sky"));
-hydrateIcons();
 
 /** How each kind of tokenizer cuts text (a family shows the kinds it contains). */
 const KINDS = {
@@ -90,8 +85,6 @@ const kindOf = (model) => (model.kind === "uniform" ? "uniform" : model.tokenize
 const chipLabel = (label) => label.replace(/ /g, "␣").replace(/\n/g, "↵") || "∅";
 const canEncode = (model, text) => !model.vocab || [...text].every((c) => model.vocab.includes(c));
 const membersOf = (familyId) => sortModels(state.models).filter((m) => persona(m).family === familyId);
-/** The encoder's number in the catalogue: DF-01, DF-02, … in the showcase's order. */
-const catalogueNo = (model) => `DF-${String(sortModels(state.models).indexOf(model) + 1).padStart(2, "0")}`;
 const byId = (id) => state.models.find((m) => m.id === id);
 
 const formatParams = (n) => (n >= 1e8 ? `${Math.round(n / 1e6)}M` : `${(n / 1e6).toFixed(1)}M`);
@@ -103,7 +96,7 @@ function renderFamilyCards() {
   $("families").innerHTML = FAMILIES.map((family) => {
     const members = membersOf(family.id);
     if (!members.length) return "";
-    return `<button type="button" class="family-card" data-family="${family.id}" role="tab" style="--fam:var(--fam-${family.id})">
+    return `<button type="button" class="family-card" data-family="${family.id}" role="tab">
         <span class="family-title">${escapeHtml(family.title)}</span>
         <span class="family-tagline">${escapeHtml(family.tagline)}</span>
         <span class="family-faces">${members.map((m) => `<span class="avatar" title="${escapeHtml(persona(m).title)}">${avatarSvg(m)}</span>`).join("")}</span>
@@ -113,10 +106,10 @@ function renderFamilyCards() {
   $("families").querySelectorAll(".family-card").forEach((el) => el.addEventListener("click", () => selectFamily(el.dataset.family)));
 }
 
-function kindFacts(kind, i, kinds) {
+function kindFacts(kind) {
   const k = KINDS[kind];
   return `<article class="kind-facts">
-      ${kinds.length > 1 ? `<h4>${escapeHtml(k.title)}</h4>` : ""}
+      <h4>${escapeHtml(k.title)}</h4>
       <dl>
         <div><dt>one symbol</dt><dd>${escapeHtml(k.symbol)}</dd></div>
         <div><dt>alphabet</dt><dd>${escapeHtml(k.alphabet)}</dd></div>
@@ -135,7 +128,7 @@ function memberCard(model) {
       <span class="avatar">${avatarSvg(model)}</span>
       <span class="member-text">
         <span class="title">${escapeHtml(p.title)}</span>
-        <span class="meta"><span class="cat-no">${catalogueNo(model)}</span> · ${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))}</span>
+        <span class="meta">${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))}</span>
         <span class="meta">${escapeHtml(facts || model.description)}</span>
       </span>
     </button>`;
@@ -200,7 +193,7 @@ function renderDetail(model) {
       <span class="avatar big">${avatarSvg(model)}</span>
       <div>
         <h2>${escapeHtml(p.title)}</h2>
-        <p class="sub"><span class="cat-no">${catalogueNo(model)}</span> · ${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))} · ${escapeHtml(familyOf(model).title)} family</p>
+        <p class="sub">${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))} · ${escapeHtml(familyOf(model).title)} family</p>
         <p class="desc">${escapeHtml(model.description)}</p>
       </div>
     </header>
@@ -228,8 +221,8 @@ function exampleCard(model, text, i) {
       <div class="example-text">${escapeHtml(text)}</div>
       <div class="example-foot">
         <span class="example-stats" id="stats-${i}">encoding…</span>
-        <span class="example-links"><a href="${escapeHtml(encodeUrl)}">watch it encode ${icon("arrow")}</a>${partner
-          ? `<a href="${escapeHtml(compareUrl)}">compare with the ${escapeHtml(persona(partner).title)} ${icon("arrow")}</a>` : ""}</span>
+        <span class="example-links"><a href="${escapeHtml(encodeUrl)}">watch it encode ▸</a>${partner
+          ? `<a href="${escapeHtml(compareUrl)}">compare with the ${escapeHtml(persona(partner).title)} ▸</a>` : ""}</span>
       </div>
     </article>`;
 }

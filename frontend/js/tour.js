@@ -1,8 +1,6 @@
 // A short guided tour: one step per element, each a spotlight on the element and a card that
 // explains it, with Back / Next / Skip. Shown once (remembered), or again on request.
 
-import { icon } from "./icons.js";
-
 export class Tour {
   /** steps: [{ target: selector or () => Element, title, text }]; key: localStorage flag "seen". */
   constructor(steps, key) {
@@ -55,7 +53,7 @@ export class Tour {
       <div class="tour-buttons">
         <button type="button" class="tour-skip">${last ? "close" : "skip the tour"}</button>
         <span>${index ? '<button type="button" class="tour-back">back</button>' : ""}
-          <button type="button" class="tour-next">${last ? "done" : `next ${icon("arrow")}`}</button></span>
+          <button type="button" class="tour-next">${last ? "done" : "next ▸"}</button></span>
       </div>`;
     this.card.querySelector(".tour-skip").addEventListener("click", () => this.end());
     this.card.querySelector(".tour-back")?.addEventListener("click", () => this.go(this.index - 1));
