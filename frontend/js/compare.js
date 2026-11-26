@@ -14,12 +14,14 @@ import { initGlossary } from "./glossary.js";
 import { Ladder } from "./ladder.js";
 import { initViewToggle } from "./view-mode.js";
 import { drawSky } from "./sky.js";
+import { C } from "./theme.js";
 
 drawSky(document.querySelector("canvas.sky"));
 
 // series colours: the categorical palette's first two dark steps (validated on this surface).
 // The colour belongs to the side (top / bottom), so swapping encoders swaps their colours with them.
-const COLORS = { top: "#3987e5", bottom: "#d95926" };
+// one colour per side, from the stylesheet (theme.js): swapping encoders swaps their colours with them
+const COLORS = { get top() { return C.sideA; }, get bottom() { return C.sideB; } };
 const DEFAULTS = { top: "web_words", bottom: "shakespeare_char" };
 const EXAMPLES = [
   { label: "Shakespeare", text: "To be, or not to be, that is the question:",

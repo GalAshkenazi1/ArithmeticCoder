@@ -226,8 +226,8 @@ a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 .tooltip .dot.ref { border: 2px dashed var(--muted); width: 9px; height: 0; border-radius: 0; vertical-align: 3px; }
 .chart { margin: 0; position: relative; min-width: 0; }
-.chart figcaption { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-.chart figcaption span { font-weight: 400; color: var(--muted); font-size: 0.76rem; margin-left: 6px; }
+.chart figcaption { margin-bottom: 8px; color: var(--ink); font-size: 0.74rem; font-weight: 600; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; }
+.chart figcaption span { margin-left: 8px; color: var(--muted); font-size: 0.95em; font-weight: 400; letter-spacing: 0; text-transform: none; }
 
 /* ---- compare page (1 v 1) ---- */
 .compare-grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 0; background: var(--card); }

@@ -50,7 +50,7 @@ def test_pages_share_the_world():
 
 
 # drawing modules that must take every colour from theme.js (the stylesheet decides colours)
-THEMED_DRAWING = ["ladder.js", "bpc-graph.js"]
+THEMED_DRAWING = ["ladder.js", "bpc-graph.js", "compare-charts.js", "compare.js"]
 
 
 def test_drawing_code_uses_theme_colours():
