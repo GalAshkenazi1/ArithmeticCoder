@@ -676,3 +676,12 @@ button.gb:hover { border-color: var(--line-2); }
   .encode-main:not(.show-settings) #view-toggle, .encode-main:not(.show-settings) .tour-button,
   .encode-main:not(.show-settings) .speed { display: none; }
 }
+
+/* ---- the encoders: a survey catalogue ---- */
+.cat-no { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--muted); }
+.detail-head .cat-no { margin: 0 0 4px; color: var(--ink-2); }
+.member .avatar, .detail-head .avatar { box-shadow: 0 0 0 2px var(--plate-2); }
+.family-panel h2, .detail-head h2 { font-stretch: 118%; font-weight: 800; letter-spacing: -0.01em; }
+.family-panel h3, .detail h3 { color: var(--muted); font-stretch: 112%; letter-spacing: 0.16em; }
+.member[aria-current="true"] { border-color: var(--gold); background: var(--plate-2); }
+.sym { color: var(--star); background: transparent; border-color: var(--line-2); }

@@ -4,6 +4,7 @@
 // ones redundant next to another, never reach the frontend.)
 
 import { drawAvatar } from "./avatars.js";
+import { C } from "./theme.js";
 
 export const FAMILIES = [
   { id: "characters", title: "Characters", tagline: "one symbol per character, from a fixed alphabet" },
@@ -13,16 +14,16 @@ export const FAMILIES = [
 ];
 
 const PERSONAS = {
-  shakespeare_char: { title: "Shakespearian Encoder", color: "#9085e9", family: "characters", avatar: "shakespeare" },
-  english_char: { title: "Victorian Novelist Encoder", color: "#d95926", family: "characters", avatar: "victorian" },
-  wiki_small: { title: "Encyclopedia Encoder", color: "#199e70", family: "characters", avatar: "scholar" },
-  stories_small: { title: "Storyteller Encoder", color: "#c98500", family: "characters", avatar: "storyteller" },
-  python_small: { title: "Python Encoder", color: "#0ca30c", family: "characters", avatar: "geek" },
-  web_bytes: { title: "Web Byte Encoder", color: "#3987e5", family: "bytes-words", avatar: "pixel" },
-  web_words: { title: "Web Word Encoder", color: "#e66767", family: "bytes-words", avatar: "reporter" },
-  gpt2: { title: "GPT-2 Encoder", color: "#3987e5", family: "pretrained", avatar: "robot" },
-  uniform_bytes: { title: "No-Model Byte Encoder", color: "#898781", family: "baselines", avatar: "coin" },
-  uniform_ascii: { title: "No-Model ASCII Encoder", color: "#898781", family: "baselines", avatar: "die6" },
+  shakespeare_char: { title: "Shakespearian Encoder", family: "characters", avatar: "shakespeare" },
+  english_char: { title: "Victorian Novelist Encoder", family: "characters", avatar: "victorian" },
+  wiki_small: { title: "Encyclopedia Encoder", family: "characters", avatar: "scholar" },
+  stories_small: { title: "Storyteller Encoder", family: "characters", avatar: "storyteller" },
+  python_small: { title: "Python Encoder", family: "characters", avatar: "geek" },
+  web_bytes: { title: "Web Byte Encoder", family: "bytes-words", avatar: "pixel" },
+  web_words: { title: "Web Word Encoder", family: "bytes-words", avatar: "reporter" },
+  gpt2: { title: "GPT-2 Encoder", family: "pretrained", avatar: "robot" },
+  uniform_bytes: { title: "No-Model Byte Encoder", family: "baselines", avatar: "coin" },
+  uniform_ascii: { title: "No-Model ASCII Encoder", family: "baselines", avatar: "die6" },
 };
 
 const ORDER = Object.keys(PERSONAS);
@@ -40,7 +41,7 @@ function guessFamily(model) {
 }
 
 export function persona(model) {
-  return PERSONAS[model.id] ?? { title: `${model.name} Encoder`, color: "#9085e9", family: guessFamily(model), avatar: "person" };
+  return PERSONAS[model.id] ?? { title: `${model.name} Encoder`, family: guessFamily(model), avatar: "person" };
 }
 
 export const familyOf = (model) => FAMILIES.find((f) => f.id === persona(model).family) ?? FAMILIES[0];
@@ -52,8 +53,8 @@ export function tokenizerLabel(model) {
     gpt2: `BPE, ${n} tokens` }[model.tokenizer] ?? `${n} symbols`;
 }
 
-/** The encoder's avatar; color overrides its own (e.g. a compare slot's series colour). */
+/** The encoder's avatar, ringed in its family's star colour; color overrides it (e.g. a compare side's colour). */
 export function avatarSvg(model, color) {
   const p = persona(model);
-  return drawAvatar(p.avatar, color ?? p.color);
+  return drawAvatar(p.avatar, color ?? C.family(p.family));
 }

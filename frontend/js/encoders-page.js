@@ -88,6 +88,8 @@ const kindOf = (model) => (model.kind === "uniform" ? "uniform" : model.tokenize
 const chipLabel = (label) => label.replace(/ /g, "␣").replace(/\n/g, "↵") || "∅";
 const canEncode = (model, text) => !model.vocab || [...text].every((c) => model.vocab.includes(c));
 const membersOf = (familyId) => sortModels(state.models).filter((m) => persona(m).family === familyId);
+/** The encoder's number in the catalogue: DF-01, DF-02, … in the showcase's order. */
+const catalogueNo = (model) => `DF-${String(sortModels(state.models).indexOf(model) + 1).padStart(2, "0")}`;
 const byId = (id) => state.models.find((m) => m.id === id);
 
 const formatParams = (n) => (n >= 1e8 ? `${Math.round(n / 1e6)}M` : `${(n / 1e6).toFixed(1)}M`);
@@ -99,7 +101,7 @@ function renderFamilyCards() {
   $("families").innerHTML = FAMILIES.map((family) => {
     const members = membersOf(family.id);
     if (!members.length) return "";
-    return `<button type="button" class="family-card" data-family="${family.id}" role="tab">
+    return `<button type="button" class="family-card" data-family="${family.id}" role="tab" style="--fam:var(--fam-${family.id})">
         <span class="family-title">${escapeHtml(family.title)}</span>
         <span class="family-tagline">${escapeHtml(family.tagline)}</span>
         <span class="family-faces">${members.map((m) => `<span class="avatar" title="${escapeHtml(persona(m).title)}">${avatarSvg(m)}</span>`).join("")}</span>
@@ -130,6 +132,7 @@ function memberCard(model) {
   return `<button type="button" class="member" data-id="${model.id}" ${model.available ? "" : "disabled"}>
       <span class="avatar">${avatarSvg(model)}</span>
       <span class="member-text">
+        <span class="cat-no">${catalogueNo(model)}</span>
         <span class="title">${escapeHtml(p.title)}</span>
         <span class="meta">${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))}</span>
         <span class="meta">${escapeHtml(facts || model.description)}</span>
@@ -195,6 +198,7 @@ function renderDetail(model) {
     <header class="detail-head">
       <span class="avatar big">${avatarSvg(model)}</span>
       <div>
+        <p class="cat-no">${catalogueNo(model)} · ${escapeHtml(familyOf(model).title)}</p>
         <h2>${escapeHtml(p.title)}</h2>
         <p class="sub">${escapeHtml(model.name)} · ${escapeHtml(tokenizerLabel(model))} · ${escapeHtml(familyOf(model).title)} family</p>
         <p class="desc">${escapeHtml(model.description)}</p>
