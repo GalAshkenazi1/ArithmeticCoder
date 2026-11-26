@@ -47,3 +47,15 @@ def test_pages_share_the_world():
         navs.append(re.findall(r'href="([^"]+)"', nav.group(1)))
     assert all(n == navs[0] for n in navs), navs
     assert navs[0] == ["./", "encode.html", "compare.html", "encoders.html"]
+
+
+# drawing modules that must take every colour from theme.js (the stylesheet decides colours)
+THEMED_DRAWING = ["ladder.js", "bpc-graph.js"]
+
+
+def test_drawing_code_uses_theme_colours():
+    for name in THEMED_DRAWING:
+        code = (FRONTEND / "js" / name).read_text(encoding="utf-8")
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", "", code, flags=re.S)  # comments may name colours
+        literals = re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\(", code)
+        assert not literals, f"{name}: {literals}"

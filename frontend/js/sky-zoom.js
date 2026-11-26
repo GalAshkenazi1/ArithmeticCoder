@@ -60,6 +60,7 @@ export class SkyZoom {
     this.result = null;
     this.model = null;
     this.n = 0;           // steps shown
+    this.token = 0;       // each show/play/setResult supersedes the ones before
     this.visible = true;
     this.waiters = [];
     new ResizeObserver(() => this._draw(this._still())).observe(container);
@@ -73,6 +74,7 @@ export class SkyZoom {
 
   /** A new encoding to show (an /api/encode response) and the model that made it. */
   setResult(result, model) {
+    this.token++;
     this.result = result;
     this.model = model;
     this.n = 0;
@@ -82,11 +84,13 @@ export class SkyZoom {
   }
 
   /** Jump to the state after n symbols; animate when it's one step on and motion is allowed. */
-  async show(n, { animate = false } = {}) {
+  async show(n, { animate = false, k = 1 } = {}) {
     if (!this.result) return;
+    const mine = ++this.token;
     n = Math.max(0, Math.min(n, this.result.trace.length));
+    if (n === this.n) return;
     if (animate && n === this.n + 1 && !reduced()) {
-      await this._step(this.n, () => false);
+      await this._step(this.n, () => mine !== this.token, k);
       return;
     }
     this.n = n;
@@ -97,6 +101,9 @@ export class SkyZoom {
   /** Play every symbol from the start; stale() says a newer play has started; onStep(i) after symbol i. */
   async play(stale = () => false, onStep = () => {}) {
     if (!this.result) return;
+    const mine = ++this.token;
+    const outer = stale;
+    stale = () => outer() || mine !== this.token;
     this.n = 0;
     this._draw(this._still());
     this._texts();
@@ -254,6 +261,11 @@ export class SkyZoom {
   _texts() {
     const r = this.result;
     if (!r) return;
+    if (!r.trace.length) {
+      if (this.caption) this.caption.textContent = "";
+      if (this.readout) this.readout.textContent = "";
+      return;
+    }
     const n = this.n;
     const last = r.trace[n - 1];
     const next = r.trace[n];

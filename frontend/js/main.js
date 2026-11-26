@@ -9,6 +9,7 @@ import { avatarSvg, persona } from "./encoders.js";
 import { displayChar, escapeHtml } from "./format.js";
 import { initGlossary } from "./glossary.js";
 import { Ladder } from "./ladder.js";
+import { SkyZoom } from "./sky-zoom.js";
 import { Output } from "./output.js";
 import { Tour } from "./tour.js";
 import { initViewToggle } from "./view-mode.js";
@@ -34,6 +35,7 @@ initGlossary();
 initViewToggle($("view-toggle"));
 const ladder = new Ladder($("ladder"));
 const receiver = new Ladder($("receiver-ladder"), { mode: "decode" });
+const sky = new SkyZoom($("vf-dive"), { readout: $("vf-readout"), caption: $("vf-caption") });
 const graph = new BpcGraph($("graph"), $("graph-svg"), $("graph-tooltip"), { onSeek: seek });
 const output = new Output({ bits: $("bits"), stats: $("stats"), decodeStatus: $("decode-status"), copy: $("btn-copy") });
 const picker = new EncoderPicker(
@@ -46,6 +48,7 @@ const picker = new EncoderPicker(
 const total = () => state.result?.trace.length ?? 0;
 
 function syncCursor() {
+  sky.show(ladder.count, { animate: state.playing, k: Math.min(1, 0.7 / state.speed) });
   graph.setCursor(ladder.count);
   output.setCursor(ladder.count);
   renderHeadline();
@@ -120,6 +123,7 @@ function renderHeadline() {
 // ---- encoding ------------------------------------------------------------------------------
 
 function setBusy(busy, label = "encoding…") {
+  if (busy) $("vf-caption").textContent = label;  // the viewfinder waits with the same words
   $("busy").hidden = !busy;
   $("busy").textContent = label;
 }
@@ -171,7 +175,9 @@ function applyResult(result) {
   closeReceiver();
   if (state.result?.model_id !== result.model_id) ladder.truncate(0);  // another encoder: start over
   state.result = result;
+  sky.setResult(result, state.model);
   ladder.setData(result.text, result.trace);  // keeps the rows of the unchanged leading symbols
+  sky.show(ladder.count);
   graph.setData(result.text, result.trace);
   output.setData(result);
   $("btn-receiver").disabled = !result.trace.length;
@@ -287,9 +293,19 @@ const tour = new Tour([
 function maybeStartTour() {
   if (tour.seen || tour.index >= 0 || maybeStartTour.started) return;
   maybeStartTour.started = true;
-  setTimeout(() => { if (ladder.count) tour.start(); else maybeStartTour.started = false; }, 1800);
+  setTimeout(() => { if (ladder.count) startTour(); else maybeStartTour.started = false; }, 1800);
 }
-$("btn-tour").addEventListener("click", () => tour.start());
+function startTour() {
+  showSettings(true);  // phones fold the secondary controls away; the tour points at them
+  tour.start();
+}
+$("btn-tour").addEventListener("click", startTour);
+
+function showSettings(on) {
+  $("encode-main").classList.toggle("show-settings", on);
+  $("btn-settings").setAttribute("aria-expanded", String(on));
+}
+$("btn-settings").addEventListener("click", () => showSettings(!$("encode-main").classList.contains("show-settings")));
 
 // ---- start -----------------------------------------------------------------------------------
 

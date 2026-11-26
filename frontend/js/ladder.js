@@ -11,6 +11,7 @@
 import { displayChar, displaySymbol, escapeHtml, formatCost, formatDecimal, formatOdds, fractionLabel, svgEl,
   textWidth } from "./format.js";
 import { showTipAt } from "./glossary.js";
+import { C } from "./theme.js";
 
 const ROW_H = 84;      // px; boxes end exactly at the bottom, so the next row's funnel starts there
 const LINE_Y = 46;
@@ -172,27 +173,27 @@ export class Ladder {
       const x0 = X(prev.sub_l_rel), x1 = X(prev.sub_h_rel);
       svg.appendChild(svgEl("polygon", {
         points: `${x0},0 ${x1},0 ${X(1)},${LINE_Y} ${X(0)},${LINE_Y}`,
-        fill: "rgba(144,133,233,0.09)", stroke: "rgba(144,133,233,0.35)", "stroke-width": 1, class: "funnel",
+        fill: C.gold, "fill-opacity": 0.07, stroke: C.gold, "stroke-opacity": 0.35, "stroke-width": 1, class: "funnel",
       }));
     }
 
     const zoom = svgEl("g", { class: "zoom" });  // everything that stretches during the animation
-    zoom.appendChild(svgEl("line", { x1: X(0), x2: X(1), y1: LINE_Y, y2: LINE_Y, stroke: "#c3c2b7", "stroke-width": 1.5,
+    zoom.appendChild(svgEl("line", { x1: X(0), x2: X(1), y1: LINE_Y, y2: LINE_Y, stroke: C.ink2, "stroke-width": 1.5,
       "vector-effect": "non-scaling-stroke" }));
     for (const x of [X(0), X(1)]) {
-      zoom.appendChild(svgEl("line", { x1: x, x2: x, y1: LINE_Y - 6, y2: LINE_Y + 6, stroke: "#c3c2b7", "stroke-width": 1.5,
+      zoom.appendChild(svgEl("line", { x1: x, x2: x, y1: LINE_Y - 6, y2: LINE_Y + 6, stroke: C.ink2, "stroke-width": 1.5,
         "vector-effect": "non-scaling-stroke" }));
     }
     for (const seg of t.top_segments) {
       const x0 = X(seg.rel_start), x1 = X(seg.rel_end);
       const w = x1 - x0;
       if (w < 1.5 && !seg.is_selected) continue;
-      const rect = svgEl("rect", { x: x0 + (w > 4 ? 1 : 0), y: BOX_Y, width: Math.max(1, w - (w > 4 ? 2 : 0)), height: BOX_H, rx: 4,
+      const rect = svgEl("rect", { x: x0 + (w > 4 ? 1 : 0), y: BOX_Y, width: Math.max(1, w - (w > 4 ? 2 : 0)), height: BOX_H, rx: 1,
         "vector-effect": "non-scaling-stroke" });
       if (seg.char === null) rect.setAttribute("class", "other");
-      if (seg.is_selected) Object.entries({ fill: "#9085e9", stroke: "#c9c2ff", "stroke-width": 1.5 }).forEach(([k, v]) => rect.setAttribute(k, v));
-      else if (seg.char === null) Object.entries({ fill: "#1a2130", stroke: "#2c3546", "stroke-width": 1 }).forEach(([k, v]) => rect.setAttribute(k, v));
-      else Object.entries({ fill: "rgba(213,81,129,0.10)", stroke: "rgba(213,81,129,0.65)", "stroke-width": 1 }).forEach(([k, v]) => rect.setAttribute(k, v));
+      if (seg.is_selected) Object.entries({ fill: C.gold, stroke: C.gold, "stroke-width": 1.5 }).forEach(([k, v]) => rect.setAttribute(k, v));
+      else if (seg.char === null) Object.entries({ fill: C.plate, stroke: C.line, "stroke-width": 1 }).forEach(([k, v]) => rect.setAttribute(k, v));
+      else Object.entries({ fill: "none", stroke: C.starDim, "stroke-width": 1 }).forEach(([k, v]) => rect.setAttribute(k, v));
       const title = svgEl("title", {}, seg.char === null ? `${seg.count} other symbols: ${formatProb(seg.prob)} together`
         : `'${displaySymbol(seg.char)}': ${formatOdds(seg.prob)} → ${formatCost(seg.prob)}`);
       rect.appendChild(title);
@@ -200,7 +201,7 @@ export class Ladder {
     }
     // ticks at the chosen slice's bounds
     for (const rel of [t.sub_l_rel, t.sub_h_rel]) {
-      zoom.appendChild(svgEl("line", { x1: X(rel), x2: X(rel), y1: LINE_Y - 7, y2: LINE_Y + 7, stroke: "#9085e9",
+      zoom.appendChild(svgEl("line", { x1: X(rel), x2: X(rel), y1: LINE_Y - 7, y2: LINE_Y + 7, stroke: C.gold,
         "stroke-width": 2, "vector-effect": "non-scaling-stroke" }));
     }
     svg.appendChild(zoom);
@@ -213,13 +214,13 @@ export class Ladder {
     const decode = this.mode === "decode";
     const dotRel = decode ? t.received_rel_before ?? t.r_rel_before : t.r_rel_before;
     const dotX = X(Math.min(1, Math.max(0, dotRel)));
-    labels.appendChild(svgEl("circle", { cx: dotX, cy: LINE_Y, r: 5, fill: "#0ca30c", stroke: "#0e1420", "stroke-width": 2 }));
+    labels.appendChild(svgEl("circle", { cx: dotX, cy: LINE_Y, r: 5, fill: C.ink, stroke: C.ground, "stroke-width": 2 }));
     const best = svgEl("g", { class: decode ? "best-label received" : "best-label" });
     const bestText = decode ? "the received number is in this box" : `best binary ${fractionLabel(t.running_bits)}`;
     const bw = textWidth(bestText, 11, false);
     const bx = Math.min(Math.max(dotX - bw / 2, 2), W - bw - 2);
-    best.appendChild(svgEl("line", { x1: dotX, x2: dotX, y1: 16, y2: LINE_Y - 7, stroke: "#0ca30c", "stroke-width": 1.2 }));
-    best.appendChild(svgEl("text", { x: bx, y: 12, fill: "#4ade80", "font-size": 11 }, bestText));
+    best.appendChild(svgEl("line", { x1: dotX, x2: dotX, y1: 16, y2: LINE_Y - 7, stroke: C.ink, "stroke-width": 1.2 }));
+    best.appendChild(svgEl("text", { x: bx, y: 12, fill: C.ink, "font-size": 11 }, bestText));
     labels.appendChild(best);
     svg.appendChild(labels);
 
@@ -235,8 +236,8 @@ export class Ladder {
       if (!label || textWidth(label, 12) > w - 4) continue;
       group.appendChild(svgEl("text", {
         x: X((seg.rel_start + seg.rel_end) / 2), y: BOX_Y + BOX_H / 2 + 4, "text-anchor": "middle",
-        "font-size": 12, "font-family": "ui-monospace, Consolas, monospace",
-        "font-weight": seg.is_selected ? 700 : 400, fill: seg.is_selected ? "#0e1420" : seg.char === null ? "#6b7280" : "#f2b8cf",
+        "font-size": 12, "font-family": C.mono,
+        "font-weight": seg.is_selected ? 700 : 400, fill: seg.is_selected ? C.ground : seg.char === null ? C.muted : C.star,
       }, label));
     }
   }
@@ -254,7 +255,7 @@ export class Ladder {
         if (!fits(x0, x0 + w)) continue;
         placed.push([x0, x0 + w]);
         const el = svgEl("text", { x, y, "text-anchor": anchor, "font-size": 11, fill: color, class: "dec",
-          "font-family": "ui-monospace, Consolas, monospace" }, text);
+          "font-family": C.mono }, text);
         el.appendChild(svgEl("title", {}, full));
         group.appendChild(el);
         return true;
@@ -265,12 +266,12 @@ export class Ladder {
     const hi = formatDecimal(t.h_dec_after, t.dec_shared_after);
     // the chosen bounds hug their ticks (outside first, then inside the slice), so they don't cover each other
     const xl = X(t.sub_l_rel), xh = X(t.sub_h_rel);
-    put(lo, [[xl - 3, "end"], [xl + 3, "start"]], "#c9c2ff", t.l_dec_after);
-    put(hi, [[xh + 3, "start"], [xh - 3, "end"]], "#c9c2ff", t.h_dec_after);
+    put(lo, [[xl - 3, "end"], [xl + 3, "start"]], C.gold, t.l_dec_after);
+    put(hi, [[xh + 3, "start"], [xh - 3, "end"]], C.gold, t.h_dec_after);
     const left = prev ? formatDecimal(prev.l_dec_after, prev.dec_shared_after) : "0";
     const right = prev ? formatDecimal(prev.h_dec_after, prev.dec_shared_after) : "1";
-    put(left, [[X(0) - 2, "start"]], "#898781", prev ? prev.l_dec_after : "0");
-    put(right, [[X(1) + 2, "end"]], "#898781", prev ? prev.h_dec_after : "1");
+    put(left, [[X(0) - 2, "start"]], C.muted, prev ? prev.l_dec_after : "0");
+    put(right, [[X(1) + 2, "end"]], C.muted, prev ? prev.h_dec_after : "1");
   }
 
   // ---- animation ---------------------------------------------------------------------------

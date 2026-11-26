@@ -30,8 +30,15 @@
 
   <main class="frame">
 
+    <!-- the viewfinder: the range zooming into the sky, in step with the playback below -->
+    <section class="plate viewfinder" aria-label="the dive">
+      <div class="plate-caption"><span>The dive</span><span id="vf-caption" class="dive-caption" aria-live="off"></span></div>
+      <div id="vf-dive" class="dive vf-dive"></div>
+      <div id="vf-readout" class="dive-readout"></div>
+    </section>
+
     <!-- text goes in (down into the encoder) -->
-    <section class="io input-box" aria-label="input">
+    <section class="plate io input-box" aria-label="input">
       <label class="box-title" for="text-input">type here</label>
       <textarea id="text-input" rows="2" maxlength="280" spellcheck="false" placeholder="type here…"></textarea>
       <ul class="instructions">
@@ -43,7 +50,7 @@
     </section>
 
     <!-- the encoder: who encodes (top), the result, how (animation), and what it costs (graph) -->
-    <section class="encoder-panel encode-main" aria-label="encoder">
+    <section id="encode-main" class="plate encoder-panel encode-main" aria-label="encoder">
       <div class="arrow down" aria-hidden="true"></div>
       <div class="panel-top">
         <div class="picker">
@@ -61,6 +68,7 @@
         <div class="panel-tools">
           <div id="view-toggle"></div>
           <button id="btn-tour" type="button" class="tour-button" title="a short guided tour of this page">? tour</button>
+          <button id="btn-settings" type="button" class="settings-button" aria-expanded="false" aria-controls="encode-main">settings</button>
         </div>
         <div class="playback" aria-label="playback">
           <button id="btn-replay" type="button" title="replay from the first symbol">&#8634;</button>
@@ -95,7 +103,7 @@
     </section>
 
     <!-- bits come out (down from the encoder) -->
-    <section class="io output-box" aria-label="output">
+    <section class="plate io output-box" aria-label="output">
       <div class="arrow down" aria-hidden="true"></div>
       <div class="box-title"><span class="term" data-term="bits-sent">bits sent</span> <button id="btn-copy" type="button" class="copy" title="copy the bits">copy</button></div>
       <div id="bits" class="bits" aria-live="polite"></div>
@@ -105,7 +113,7 @@
     </section>
 
     <!-- the receiver: the same model turns the bits back into the text -->
-    <section id="receiver" class="encoder-panel receiver" aria-label="the receiver" hidden>
+    <section id="receiver" class="plate encoder-panel receiver" aria-label="the receiver" hidden>
       <div class="panel-top">
         <div class="anim-who">
           <span class="avatar" id="receiver-avatar"></span>
