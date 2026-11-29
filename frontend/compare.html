@@ -42,14 +42,13 @@
         <p id="example-note" class="example-note"></p>
         <p id="input-error" class="error" role="alert"></p>
         <span id="busy" class="busy" hidden>encoding…</span>
-        <p id="verdict" class="verdict" aria-live="polite"></p>
-        <p id="insight" class="insight"></p>
+        <div id="insight" class="insight" aria-live="polite"></div>
       </aside>
 
       <!-- right: cost per character (mirrored around the text) and the running total -->
       <section class="compare-right" aria-label="charts">
         <figure class="chart">
-          <figcaption>Cost per character <span><span class="term" data-term="bpc">bits/char</span> · one bar per <span class="term" data-term="symbol">symbol</span>, as wide as the characters it covers · each word is tinted by the encoder that paid less for it</span></figcaption>
+          <figcaption>Cost per character <span><span class="term" data-term="bpc">bits/char</span> · one bar per <span class="term" data-term="symbol">symbol</span>, as wide as the characters it covers</span></figcaption>
           <div class="mirror-wrap">
             <div id="mirror-scroll" class="mirror-scroll graph-area"><svg id="mirror-svg" role="img" aria-label="bits per character for both encoders"></svg></div>
             <div class="play-col">

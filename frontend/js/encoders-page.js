@@ -103,7 +103,8 @@ function renderFamilyCards() {
         <span class="family-count">${members.length} encoder${members.length === 1 ? "" : "s"}</span>
       </button>`;
   }).join("");
-  $("families").querySelectorAll(".family-card").forEach((el) => el.addEventListener("click", () => selectFamily(el.dataset.family)));
+  // a family's card always opens the family view (from an encoder too: that's the way back out)
+  $("families").querySelectorAll(".family-card").forEach((el) => el.addEventListener("click", () => go(el.dataset.family)));
 }
 
 function kindFacts(kind) {
@@ -134,22 +135,47 @@ function memberCard(model) {
     </button>`;
 }
 
-function selectFamily(familyId, modelId) {
-  const family = FAMILIES.find((f) => f.id === familyId) ?? FAMILIES[0];
+/** Change view through the address, so the back button steps back out: "#family" or "#family/model". */
+function go(familyId, modelId) {
+  location.hash = modelId ? `${familyId}/${modelId}` : familyId;
+}
+
+/** The page has three stages: just the families; one family and its members; one encoder (the family minimised). */
+function show(familyId, modelId, scroll) {
+  const family = FAMILIES.find((f) => f.id === familyId);
+  const model = family && membersOf(family.id).find((m) => m.id === modelId && m.available);
+  document.querySelector("main").dataset.stage = model ? "member" : family ? "family" : "families";
+  $("family").hidden = !family;
+  $("detail").hidden = !model;
+  $("families").querySelectorAll(".family-card").forEach((el) => el.setAttribute("aria-selected", String(el.dataset.family === family?.id)));
+  if (!family) { state.family = state.selected = null; return; }
+  if (state.family !== family) renderFamily(family);
+  $("family").classList.toggle("collapsed", Boolean(model));
+  if (model) selectModel(model.id, scroll);
+  else {
+    state.selected = null;
+    $("family").querySelectorAll(".member").forEach((el) => el.setAttribute("aria-current", "false"));
+    if (scroll) $("family").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function renderFamily(family) {
   const members = membersOf(family.id);
   const info = FAMILY_INFO[family.id];
   state.family = family;
-  $("families").querySelectorAll(".family-card").forEach((el) => el.setAttribute("aria-selected", String(el.dataset.family === family.id)));
   $("family").innerHTML = `
-    <h2>${escapeHtml(family.title)}</h2>
-    <p class="family-intro">${escapeHtml(info?.intro ?? family.tagline)}</p>
-    ${info ? `<div class="kind-facts-row">${info.kinds.map(kindFacts).join("")}</div>
-      <p class="family-catch"><b>The catch:</b> ${escapeHtml(info.catch)}</p>` : ""}
-    <h3>The encoders in this family</h3>
+    <div class="family-mini"><span><b>${escapeHtml(family.title)}</b> · ${members.length} encoder${members.length === 1 ? "" : "s"}</span>
+      <button type="button" class="family-open">about this family ▸</button></div>
+    <div class="family-full">
+      <h2>${escapeHtml(family.title)}</h2>
+      <p class="family-intro">${escapeHtml(info?.intro ?? family.tagline)}</p>
+      ${info ? `<div class="kind-facts-row">${info.kinds.map(kindFacts).join("")}</div>
+        <p class="family-catch"><b>The catch:</b> ${escapeHtml(info.catch)}</p>` : ""}
+      <h3>The encoders in this family</h3>
+    </div>
     <div class="members">${members.map(memberCard).join("")}</div>`;
-  $("family").querySelectorAll(".member").forEach((el) => el.addEventListener("click", () => selectModel(el.dataset.id, true)));
-  const target = members.find((m) => m.id === modelId && m.available) ?? members.find((m) => m.available);
-  if (target) selectModel(target.id, false);
+  $("family").querySelector(".family-open").addEventListener("click", () => go(family.id));
+  $("family").querySelectorAll(".member").forEach((el) => el.addEventListener("click", () => go(family.id, el.dataset.id)));
 }
 
 // ---- one encoder ---------------------------------------------------------------------------------
@@ -158,9 +184,12 @@ function selectModel(id, scroll) {
   const model = byId(id);
   if (!model?.available) return;
   state.selected = model;
-  history.replaceState(null, "", `#${state.family.id}/${model.id}`);
   $("family").querySelectorAll(".member").forEach((el) => el.setAttribute("aria-current", String(el.dataset.id === model.id)));
   renderDetail(model);
+  // the minimised family scrolls sideways on phones: keep the chosen encoder in view
+  const chip = $("family").querySelector(`.member[data-id="${model.id}"]`);
+  const strip = chip?.parentElement;
+  if (strip) strip.scrollLeft = chip.offsetLeft - strip.offsetLeft - 12;
   if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -261,7 +290,7 @@ function fromHash() {
   const [first, second] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (FAMILIES.some((f) => f.id === first)) return [first, second];
   const model = byId(first);
-  return model ? [persona(model).family, model.id] : ["characters", "shakespeare_char"];
+  return model ? [persona(model).family, model.id] : [null, null];  // no address: just the families
 }
 
 async function init() {
@@ -270,15 +299,12 @@ async function init() {
     const { models } = await api.getModels();
     state.models = models;
     renderFamilyCards();
-    selectFamily(...fromHash());
+    show(...fromHash(), false);
   } catch (error) {
     $("family").textContent = `could not reach the API: ${error.message}`;
   }
 }
 
-window.addEventListener("hashchange", () => {
-  const [family, model] = fromHash();
-  if (family !== state.family?.id || model !== state.selected?.id) selectFamily(family, model);
-});
+window.addEventListener("hashchange", () => show(...fromHash(), true));
 
 init();

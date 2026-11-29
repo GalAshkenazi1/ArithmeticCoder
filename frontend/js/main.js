@@ -122,17 +122,21 @@ function setBusy(busy, label = "encoding…") {
 }
 
 /** An error, with a button that fixes it when there is one. */
-function showError(message, action) {
+function showError(message, action, { popup = false } = {}) {
   $("input-error").innerHTML = message ? `${escapeHtml(message)}${action ? ` <button type="button" class="fix">${escapeHtml(action.label)}</button>` : ""}` : "";
+  $("input-error").classList.toggle("popup", Boolean(message) && popup);
   if (action) $("input-error").querySelector(".fix").addEventListener("click", action.run);
 }
 
 function unknownCharsError(chars) {
   const list = chars.map((c) => `'${displayChar(c)}'`).join(" ");
-  const message = `The ${persona(state.model).title} only knows ${state.model.vocab_size} characters, and ${list} ` +
+  const special = chars.some((c) => c.codePointAt(0) > 127);  // accents, emoji, other scripts
+  const message = (special ? "Accents and emoji need a byte, word or GPT-2 encoder. " : "") +
+    `The ${persona(state.model).title} only knows ${state.model.vocab_size} characters, and ${list} ` +
     `${chars.length === 1 ? "isn't" : "aren't"} among them.`;
   const fallback = ANY_TEXT.map((id) => state.models.find((m) => m.id === id && m.available)).find(Boolean);
-  showError(message, fallback && { label: `switch to the ${persona(fallback).title}`, run: () => selectModel(fallback) });
+  showError(message, fallback && { label: `switch to the ${persona(fallback).title}`, run: () => selectModel(fallback) },
+    { popup: true });
 }
 
 function scheduleEncode(delay = 260) {
@@ -264,9 +268,9 @@ $("recv-play").addEventListener("click", () => {
 
 const tour = new Tour([
   { target: "#text-input", title: "Type anything",
-    text: "It's encoded as you type." },
-  { target: "#encoder-card", title: "Pick an encoder",
-    text: "An encoder is a language model plus a way to cut text into symbols. Each one learned from a different kind of text." },
+    text: "A word, a sentence, a line of code: it's encoded as you type." },
+  { target: "#encoder-card", title: "Now switch encoder",
+    text: "Pick another encoder here and watch the bits change. Each one is a language model that learned from a different kind of text." },
   { target: () => document.querySelector("#ladder .row"), title: "One row per symbol",
     text: "The line is every number still possible. The boxes are the model's guesses for the next symbol, each as wide as its probability. The chosen box (violet) is stretched into the next row." },
   { target: () => document.querySelector("#ladder .row .word"), title: "What each symbol cost",
@@ -284,7 +288,7 @@ const tour = new Tour([
 function maybeStartTour() {
   if (tour.seen || tour.index >= 0 || maybeStartTour.started) return;
   maybeStartTour.started = true;
-  setTimeout(() => { if (ladder.count) tour.start(); else maybeStartTour.started = false; }, 1800);
+  tour.start();  // straight away: its first step only needs the text box
 }
 $("btn-tour").addEventListener("click", () => tour.start());
 
@@ -292,15 +296,16 @@ $("btn-tour").addEventListener("click", () => tour.start());
 
 async function init() {
   renderHeadline();
+  // a link to a specific example (?model=…&text=…) skips the tour this time; otherwise it starts at once
+  const params = new URLSearchParams(location.search);
+  const fromLink = params.has("text") || params.has("model");
+  $("text-input").value = params.get("text") ?? FIRST_TEXT;
+  if (fromLink) maybeStartTour.started = true;
+  maybeStartTour();
   try {
     const { models, default: defaultId } = await api.getModels();
     state.models = models;
     picker.setModels(models);
-    // links from the other pages bring ?model=<id>&text=<text>
-    const params = new URLSearchParams(location.search);
-    const fromLink = params.has("text") || params.has("model");
-    $("text-input").value = params.get("text") ?? FIRST_TEXT;
-    if (fromLink) maybeStartTour.started = true;  // arriving from a link to a specific example: no tour this time
     const wanted = models.find((m) => m.id === params.get("model") && m.available);
     selectModel(wanted ?? models.find((m) => m.id === defaultId) ?? models.find((m) => m.available));
   } catch (error) {

@@ -157,8 +157,12 @@ function render() {
     }
     else if (side.result) {
       const s = side.result.stats;
-      side.resultEl.innerHTML = `<b>${s.payload_bits}</b> bits · <b>${s.bpc.toFixed(2)}</b> bits/char · ` +
-        `${s.symbols} symbol${s.symbols === 1 ? "" : "s"}`;
+      // graded against plain text: how many times smaller than its UTF-8 bits
+      const times = s.payload_bits ? (8 * new TextEncoder().encode(state.text).length) / s.payload_bits : 0;
+      const grade = times >= 3 ? "good" : times >= 1.6 ? "fair" : "poor";
+      side.resultEl.innerHTML = `<span class="grade ${grade}"><b>${s.payload_bits}</b> bits · ` +
+        `<b>${s.bpc.toFixed(2)}</b> bits/char</span> · ${s.symbols} symbol${s.symbols === 1 ? "" : "s"}` +
+        (times ? ` <span class="times ${grade}">${times.toFixed(1)}× smaller than plain text</span>` : "");
     } else side.resultEl.textContent = "";
     $(`play-${side.key}`).disabled = !side.result || !side.result.trace.length;
   }
@@ -168,7 +172,6 @@ function render() {
   const series = both().filter((s) => s.result).map((s) => ({ color: s.color, short: shortTitle(s.model),
     cumulative: s.costs.cumulative }));
   cumulative.setData(series, state.chars, charCosts(state.text, []).utf8Cumulative);
-  $("verdict").innerHTML = verdict();
   $("insight").innerHTML = insight(words);
 }
 
@@ -191,38 +194,21 @@ function wordWinners() {
   return words;
 }
 
-/** "Word by word, the X saves the most on 'question:' (5.2 vs 12.0 bits); the Y on 'To' (...)". */
+/** For each encoder: the word it saves the most bits on against the other, and its hardest (costliest) word. */
 function insight(words) {
   if (!sides.top.result || !sides.bottom.result || words.length < 2) return "";
-  const parts = [];
+  const rows = [];
   for (const [mine, theirs] of [["top", "bottom"], ["bottom", "top"]]) {
     const best = words.filter((w) => w.winner === mine).sort((a, b) => (b[theirs] - b[mine]) - (a[theirs] - a[mine]))[0];
-    if (best) {
-      parts.push(`<i class="dot" style="background:${sides[mine].color}"></i>the <b>${escapeHtml(persona(sides[mine].model).title)}</b> ` +
-        `saves the most on '${escapeHtml(best.text)}' (${best[mine].toFixed(1)} vs ${best[theirs].toFixed(1)} bits)`);
-    }
+    const perChar = (w) => w[mine] / (w.end - w.start);
+    const hardest = [...words].sort((a, b) => perChar(b) - perChar(a))[0];  // per character: long words aren't "hard"
+    const facts = [];
+    if (best) facts.push(`saves the most on <b>'${escapeHtml(best.text)}'</b> (${best[mine].toFixed(1)} vs ${best[theirs].toFixed(1)} bits)`);
+    facts.push(`finds <b>'${escapeHtml(hardest.text)}'</b> hardest (${perChar(hardest).toFixed(1)} bits/char)`);
+    rows.push(`<li><i class="dot" style="background:${sides[mine].color}"></i><span><b>${escapeHtml(shortTitle(sides[mine].model))}</b> ` +
+      `${facts.join("; ")}</span></li>`);
   }
-  const wins = (key) => words.filter((w) => w.winner === key).length;
-  const tally = `${escapeHtml(shortTitle(sides.top.model))} pays less for ${wins("top")} of the ${words.length} words, ` +
-    `${escapeHtml(shortTitle(sides.bottom.model))} for ${wins("bottom")}.`;
-  return parts.length ? `Word by word: ${parts.join("; ")}. ${tally}` : "";
-}
-
-function verdict() {
-  const [a, b] = both();
-  if (!state.chars.length) return "";
-  if (!a.result || !b.result) {
-    const ok = [a, b].find((s) => s.result);
-    return ok ? `Only the <b>${escapeHtml(persona(ok.model).title)}</b> can encode this text.` : "";
-  }
-  const bitsA = a.result.stats.payload_bits;
-  const bitsB = b.result.stats.payload_bits;
-  if (bitsA === bitsB) return `Both need <b>${bitsA} bits</b>.`;
-  const [win, lose] = bitsA < bitsB ? [a, b] : [b, a];
-  const saved = lose.result.stats.payload_bits - win.result.stats.payload_bits;
-  const pct = Math.round((100 * saved) / lose.result.stats.payload_bits);
-  return `<i class="dot" style="background:${win.color}"></i>The <b>${escapeHtml(persona(win.model).title)}</b> needs ` +
-    `<b>${saved} fewer bit${saved === 1 ? "" : "s"}</b> (${pct}% less) than the ${escapeHtml(persona(lose.model).title)}.`;
+  return `<ul>${rows.join("")}</ul>`;
 }
 
 // ---- the coding animation (one encoder at a time) -----------------------------------------------

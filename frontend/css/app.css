@@ -172,14 +172,19 @@ a { color: #8fb8f0; }
 .duel-card .encoder-card:hover, .duel-card .encoder-card[aria-expanded="true"] { border-color: var(--slot-color); background: color-mix(in srgb, var(--slot-color) 16%, transparent); }
 .duel-card .encoder-name { color: color-mix(in srgb, var(--slot-color) 45%, var(--ink)); }
 .duel-card .encoder-menu { width: min(460px, 90vw); }
-.duel-result { font-size: 0.8rem; color: var(--ink-2); padding: 5px 4px 0; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.duel-result { font-size: 0.95rem; color: var(--ink-2); padding: 6px 4px 2px; min-height: 1.6em; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .duel-result b { color: var(--ink); }
+/* graded against plain text: green squeezes a lot, amber some, red barely */
+.duel-result .grade { font-size: 1.12rem; }
+.duel-result .grade b { font-weight: 700; }
+.duel-result .good, .duel-result .good b { color: var(--green-ink); }
+.duel-result .fair, .duel-result .fair b { color: #f2b84b; }
+.duel-result .poor, .duel-result .poor b { color: var(--red); }
+.duel-result .times { display: block; font-size: 0.8rem; font-weight: 600; }
 .duel-result .bad { color: var(--red); }
 .swap { align-self: center; border: 1px solid var(--line); background: var(--card-2); border-radius: 999px; padding: 2px 12px; font-size: 0.74rem; color: var(--ink-2); }
 .swap:hover { color: var(--ink); border-color: #3b4659; }
 .compare-left textarea { min-height: 76px; }
-.verdict { margin: 10px 0 0; font-size: 0.86rem; color: var(--ink-2); line-height: 1.5; }
-.verdict b { color: var(--ink); }
 .compare-left .busy { margin-top: 6px; }
 
 .mirror-wrap { display: flex; gap: 10px; align-items: stretch; }
@@ -369,7 +374,10 @@ a { color: #8fb8f0; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* ---- compare additions ---- */
-.insight { margin: 8px 0 0; font-size: 0.8rem; color: var(--ink-2); line-height: 1.55; }
+.insight { margin: 10px 0 0; font-size: 0.84rem; color: var(--ink-2); line-height: 1.55; }
+.insight ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.insight li { display: flex; gap: 8px; align-items: baseline; }
+.insight li .dot { flex: none; }
 .insight b { color: var(--ink); }
 .compare-left .example-note { margin-top: 6px; }
 
@@ -536,7 +544,16 @@ button.gb:hover { background: #1a2232; }
 }
 
 /* ---- round 5: the text box first, three-row ladders, the start page's combined step and spread animation ---- */
-.input-box .instructions { margin: 10px 0 0; padding-left: 1.2em; color: var(--ink-2); font-size: 0.84rem; line-height: 1.6; }
+/* a character the encoder can't take: a small red note pointing up at the text box */
+.input-box { position: relative; }
+.error.popup { position: relative; margin-top: 10px; padding: 8px 12px; max-width: 34em; border: 1px solid rgba(255, 107, 107, 0.55);
+  border-radius: 10px; background: #2a1418; color: #ffb3b3; line-height: 1.5; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  animation: popup-in 0.18s ease-out; }
+.error.popup::before { content: ""; position: absolute; top: -6px; left: 22px; width: 10px; height: 10px; background: #2a1418;
+  border-left: 1px solid rgba(255, 107, 107, 0.55); border-top: 1px solid rgba(255, 107, 107, 0.55); transform: rotate(45deg); }
+.error.popup .fix { margin: 6px 0 0; display: inline-block; }
+@keyframes popup-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .error.popup { animation: none; } }
 .encoder-panel > .arrow { top: -15px; }
 .stage-step { margin: 18px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
 #stage-chars .examples { margin-top: 8px; }
@@ -561,3 +578,23 @@ button.gb:hover { background: #1a2232; }
   .tour-buttons button { padding: 9px 14px; }
   .stage:has(> .replay:not(.inline)) { padding-top: 58px; }  /* room for the taller replay button */
 }
+
+/* ---- the encoders page in three stages: families; a family; an encoder (the family minimised) ---- */
+.family-mini { display: none; }
+.family-panel.collapsed { padding: 12px 14px; }
+.family-panel.collapsed .family-full { display: none; }
+.family-panel.collapsed .family-mini { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 10px; font-size: 0.86rem; color: var(--ink-2); }
+.family-panel.collapsed .family-mini b { color: var(--ink); }
+.family-open { border: 0; background: none; color: #8fb8ff; font-size: 0.8rem; padding: 6px 0; }
+.family-open:hover { text-decoration: underline; }
+.family-panel.collapsed .members { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.family-panel.collapsed .member { flex: none; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; }
+.family-panel.collapsed .member .avatar { width: 32px; height: 32px; }
+.family-panel.collapsed .member .meta { display: none; }
+.family-panel.collapsed .member .title { font-size: 0.82rem; white-space: nowrap; }
+/* with an encoder open, the family cards shrink to a row of names */
+main[data-stage="member"] .families { display: flex; flex-wrap: wrap; gap: 8px; }
+main[data-stage="member"] .family-card { flex-direction: row; padding: 8px 14px; border-radius: 999px; }
+main[data-stage="member"] .family-card :is(.family-tagline, .family-faces, .family-count) { display: none; }
+main[data-stage="member"] .family-title { font-size: 0.86rem; }
