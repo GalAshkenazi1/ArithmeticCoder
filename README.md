@@ -15,8 +15,8 @@ the home screen)
 | ![start page](docs/images/start.png) | ![encode page](docs/images/encode.png) |
 | **Compare models: two encoders, one text** | **Compare texts: one encoder, many texts** |
 | ![compare models page](docs/images/compare.png) | ![compare texts page](docs/images/texts.png) |
-| **The encoders: four families, ten models** | **On a phone** |
-| ![encoders page](docs/images/encoders.png) | ![the start page on a phone](docs/images/phone.png) |
+| **The encoders: four families, ten models** | |
+| ![encoders page](docs/images/encoders.png) | |
 
 What's inside:
 
