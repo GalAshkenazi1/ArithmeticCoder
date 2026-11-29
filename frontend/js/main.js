@@ -283,7 +283,7 @@ const tour = new Tour([
     text: "Bits per character, against 8 for plain text. Press “watch the receiver decode it” to see the bits turned back into your text." },
   { target: "#view-toggle", title: "Simple or detailed",
     text: "Detailed also shows each interval's exact bounds and the binary fraction. Hover any dotted word for a definition." },
-], "arith.tour.encode");
+], "arith.tour.encode.2");  // a new key whenever the tour changes, so everyone sees the new one once
 
 function maybeStartTour() {
   if (tour.seen || tour.index >= 0 || maybeStartTour.started) return;
