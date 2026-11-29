@@ -598,3 +598,65 @@ main[data-stage="member"] .families { display: flex; flex-wrap: wrap; gap: 8px; 
 main[data-stage="member"] .family-card { flex-direction: row; padding: 8px 14px; border-radius: 999px; }
 main[data-stage="member"] .family-card :is(.family-tagline, .family-faces, .family-count) { display: none; }
 main[data-stage="member"] .family-title { font-size: 0.86rem; }
+
+/* ---- the start page as a landing page: the question, the animation, who squeezes best, three words ---- */
+.intro .hero { display: block; padding: 22px 0 34px; }
+.intro .hero-text { max-width: 860px; margin: 0 auto 22px; text-align: center; }
+.intro .hero h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.1; margin: 0 0 14px; }
+.intro .hero h1 span { display: block; color: #b4abff; }
+.intro .hero p { font-size: clamp(1rem, 1.6vw, 1.18rem); max-width: 40em; margin: 0 auto; }
+.intro .hero-buttons { justify-content: center; margin-top: 22px; }
+.btn.big { padding: 13px 28px; font-size: 1.05rem; font-weight: 600; border-width: 1.5px; border-color: #56627a;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease; }
+.btn.big:hover { transform: translateY(-2px); border-color: var(--ink-2); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
+.btn.big.primary { background: linear-gradient(180deg, #6a5cf0, #4f41d0); border-color: #8d82ff; color: #fff;
+  box-shadow: 0 6px 22px rgba(98, 80, 214, 0.45); }
+.btn.big.primary:hover { background: linear-gradient(180deg, #7a6dff, #5a4ce0); box-shadow: 0 10px 28px rgba(98, 80, 214, 0.6); }
+.btn.big:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .btn.big, .btn.big:hover { transition: none; transform: none; } }
+.intro .hero-stage { max-width: 1060px; margin: 0 auto; padding: 16px 18px 12px; scroll-margin-top: 12px; }
+.hero-phases { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 10px; font-size: 0.86rem; color: var(--muted); }
+.hero-phases .phase { display: inline-flex; align-items: center; gap: 8px; transition: color 0.3s; }
+.hero-phases .phase b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+  font-size: 0.75rem; }
+.hero-phases .phase.on { color: var(--ink); }
+.hero-phases .phase[data-phase="send"].on b { background: var(--violet-deep); border-color: var(--violet); color: #fff; }
+.hero-phases .phase[data-phase="receive"].on b { background: #0c6b2c; border-color: var(--green-ink); color: #fff; }
+.hero-result { margin: 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+.hero-result b { color: var(--ink); }
+
+.showdown { padding: 34px 0 14px; border-top: 1px solid #161d2b; }
+.showdown h2, .terms h2 { margin: 0 0 6px; font-size: 1.6rem; text-align: center; }
+.section-sub { margin: 0 auto 20px; text-align: center; color: var(--ink-2); font-size: 0.98rem; }
+.showdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1060px; margin: 0 auto; }
+.duel-line { margin: 0 0 14px; font-family: var(--mono); font-size: 1rem; color: var(--ink); line-height: 1.5; }
+.duel-line .muted { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem; }
+.duel-rows { display: grid; gap: 12px; }
+.duel-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 62px; gap: 12px; align-items: center; opacity: 0.5; transition: opacity 0.3s; }
+.duel-row.done { opacity: 1; }
+.duel-row .avatar { width: 40px; height: 40px; }
+.duel-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+.duel-name span { display: block; font-weight: 400; font-size: 0.76rem; color: var(--muted); }
+.duel-track { height: 12px; background: #141b29; border-radius: 6px; overflow: hidden; }
+.duel-fill { display: block; height: 100%; width: 0; border-radius: 6px; background: #5b6478; transition: width 0.9s ease; }
+.duel-row.best .duel-fill { background: var(--green-ink); }
+.duel-bits { text-align: right; display: flex; flex-direction: column; }
+.duel-bits b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.duel-row.best .duel-bits b { color: var(--green-ink); }
+.duel-bits span { font-size: 0.7rem; color: var(--muted); }
+.duel-note { margin: 14px 0 0; font-size: 0.86rem; color: var(--ink-2); line-height: 1.5; }
+
+.terms { padding: 30px 0 10px; border-top: 1px solid #161d2b; margin-top: 26px; }
+.terms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 1060px; margin: 14px auto 0; }
+.terms-grid div { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 14px 16px; }
+.terms-grid dt { font-weight: 650; margin-bottom: 4px; }
+.terms-grid dd { margin: 0; color: var(--ink-2); font-size: 0.88rem; line-height: 1.55; }
+@media (max-width: 920px) {
+  .showdown-grid, .terms-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .intro .hero-buttons:not(.center) .btn { flex: 1 1 0; text-align: center; padding-inline: 12px; }
+  .intro .hero-stage { padding: 12px 10px 10px; }
+}
+.intro .next .families { max-width: 1060px; margin: 0 auto; }
+.stage .replay { white-space: nowrap; }

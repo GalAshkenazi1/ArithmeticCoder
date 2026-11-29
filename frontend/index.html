@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Fewer bits, by guessing the next letter</title>
+  <title>Shrink text by guessing what comes next</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237b6ee6'/%3E%3Crect x='3' y='7' width='10' height='2' rx='1' fill='%23fff'/%3E%3Ccircle cx='9' cy='8' r='2' fill='%230ca30c'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -23,128 +23,71 @@
     </nav>
   </header>
 
-  <!-- hero: plain text vs an encoder, racing -->
+  <!-- hero: the question, the answer in one sentence, and the animation of the core idea -->
   <section class="hero">
     <div class="hero-text">
-      <h1>Fewer bits, by guessing the next letter</h1>
-      <p>A language model guesses what comes next. The better it guesses, the fewer <span class="term" data-term="bit">bits</span> a message needs.</p>
+      <h1>How can a language model shrink text? <span>By guessing what comes next.</span></h1>
+      <p>The goal: make the words a model sees coming nearly free, so only the surprises cost
+        <span class="term" data-term="bit">bits</span>.</p>
       <div class="hero-buttons">
-        <a class="btn primary" href="#chars">How it works ↓</a>
-        <a class="btn" href="encode.html">Try it now ▸</a>
+        <a class="btn big primary" href="#how" id="btn-how">How it works ↓</a>
+        <a class="btn big" href="encode.html">Try it now ▸</a>
       </div>
     </div>
-    <div class="stage hero-stage" id="hero">
-      <div class="typed" id="hero-typed" aria-live="off"></div>
-      <div class="race">
-        <div class="race-row"><span class="race-label">plain text</span>
-          <div class="race-track"><div class="race-bar plain" id="race-plain"></div></div><span class="race-value" id="race-plain-v">0</span></div>
-        <div class="race-row"><span class="race-label"><span class="avatar" id="race-avatar"></span>Shakespearian Encoder</span>
-          <div class="race-track"><div class="race-bar enc" id="race-enc"></div></div><span class="race-value" id="race-enc-v">0</span></div>
+    <div class="stage hero-stage" id="how">
+      <div class="hero-phases" aria-hidden="true">
+        <span class="phase" data-phase="send"><b>1</b> Sending: the model turns the text into bits</span>
+        <span class="phase" data-phase="receive"><b>2</b> Receiving: the same model turns the bits back into text</span>
       </div>
-      <div class="race-bits" id="race-bits"></div>
-      <p class="race-result" id="race-result"></p>
-      <button type="button" class="replay" data-replay="hero">↺ replay</button>
-    </div>
-  </section>
-
-  <!-- 1. characters, bytes and symbols: one text, from what you read to what the model predicts -->
-  <section class="chapter" id="chars">
-    <div class="chapter-text">
-      <div class="chapter-num">1</div>
-      <h2>Characters, bytes and symbols</h2>
-      <p>You read <span class="term" data-term="character">characters</span>. They're stored as <span class="term" data-term="byte">bytes</span>,
-        8 bits each: that's what plain text costs. The model reads <span class="term" data-term="symbol">symbols</span>, and each encoder cuts
-        text its own way.</p>
-    </div>
-    <div class="stage" id="stage-chars">
-      <input id="chars-input" class="split-input" type="text" maxlength="24" spellcheck="false" aria-label="your own text (up to 24 characters)">
-      <div class="examples" id="chars-examples"></div>
-      <div class="stage-step">what you read, and how it's stored</div>
-      <div class="char-tiles" id="char-tiles"></div>
-      <div class="counter" id="chars-counter"></div>
-      <div class="stage-step">what the model predicts: symbols</div>
-      <div class="cut-tabs" id="cut-tabs" role="tablist" aria-label="how to cut the text"></div>
-      <div class="cut-text" id="cut-text"></div>
-      <div class="counter" id="cut-counter"></div>
-      <button type="button" class="replay" data-replay="chars">↺ replay</button>
-    </div>
-  </section>
-
-  <!-- 2. bits -->
-  <section class="chapter" id="bits">
-    <div class="chapter-text">
-      <div class="chapter-num">2</div>
-      <h2>A bit halves the possibilities</h2>
-      <p>Each bit says which half the message is in. So a <b>1-in-N</b> guess costs <b>log₂ N bits</b>.</p>
-    </div>
-    <div class="stage" id="stage-bits">
-      <div class="halving" id="halving"></div>
-      <div class="halving-out" id="halving-out"></div>
-      <button type="button" class="replay" data-replay="bits">↺ replay</button>
-      <div class="odds">
-        <label for="odds-slider">The model gives the next symbol a chance of <b id="odds-label"></b></label>
-        <input id="odds-slider" type="range" min="0" max="400" value="120">
-        <div class="odds-line"><div class="odds-slice" id="odds-slice"></div></div>
-        <div class="odds-cost">it costs <b id="odds-cost"></b> <span class="odds-cells" id="odds-cells"></span></div>
-        <div class="examples" id="odds-presets"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. guessing -->
-  <section class="chapter" id="guess">
-    <div class="chapter-text">
-      <div class="chapter-num">3</div>
-      <h2>Good guesses are cheap</h2>
-      <p>A real model reading <i>“To be, or not to b…”</i>. Click a letter to see its cost, or ask another encoder.</p>
-    </div>
-    <div class="stage" id="stage-guess">
-      <div class="guess-who" id="guess-who"></div>
-      <div class="typed small" id="guess-typed"></div>
-      <div class="guess-bars" id="guess-bars"></div>
-      <p class="guess-note" id="guess-note"></p>
-    </div>
-  </section>
-
-  <!-- 4. all together: the model's probabilities spread over the range -->
-  <section class="chapter wide" id="together">
-    <div class="chapter-text">
-      <div class="chapter-num">4</div>
-      <h2>“Word” in 12 bits</h2>
-      <p>For each letter, the model reads the text so far and gives every next symbol a probability. They spread over the current range as
-        slices; the real letter's slice becomes the new range. Its digits are the <span class="term" data-term="bits-sent">bits sent</span>.</p>
-      <ol class="narration" id="narration"></ol>
-    </div>
-    <div class="stage" id="stage-together">
       <div id="spread" class="spread"></div>
-      <div class="stage-foot"><button type="button" class="replay inline" data-replay="together">↺ replay</button>
-        <a href="encode.html?model=shakespeare_char&amp;text=Word">open it on the Encode page ▸</a></div>
+      <div class="stage-foot"><p id="hero-result" class="hero-result" aria-live="polite"></p>
+        <button type="button" class="replay inline" data-replay="hero">↺ replay</button></div>
     </div>
   </section>
 
-  <!-- 5. a fair comparison -->
-  <section class="chapter" id="fair">
-    <div class="chapter-text">
-      <div class="chapter-num">5</div>
-      <h2>Compare bits per character</h2>
-      <p>Words mean fewer symbols, but each one is a harder guess. What counts is <span class="term" data-term="bpc">bits per character</span>.</p>
+  <!-- who squeezes it best: a byte per character, a big pretrained model, a small specialist -->
+  <section class="showdown" id="showdown">
+    <h2>Who squeezes it best?</h2>
+    <p class="section-sub">Three encoders, the same text. Fewer bits wins; plain text pays 8 per character.</p>
+    <div class="showdown-grid">
+      <article class="stage duel-text" data-text="hamlet">
+        <p class="duel-line" id="line-hamlet"></p>
+        <div class="duel-rows" id="rows-hamlet"></div>
+        <p class="duel-note">GPT-2 wins: it has read Hamlet on the web, and knows this line by heart.</p>
+      </article>
+      <article class="stage duel-text" data-text="unseen">
+        <p class="duel-line" id="line-unseen"></p>
+        <div class="duel-rows" id="rows-unseen"></div>
+        <p class="duel-note">A line no one has written before, in the style of a play: the small Shakespearian Encoder learned
+          exactly this kind of text, and beats a model about 150 times its size.</p>
+      </article>
     </div>
-    <div class="stage" id="stage-fair">
-      <p class="fair-text">“To be, or not to be, that is the question:” <span class="muted">(42 characters)</span></p>
-      <div class="fair-rows" id="fair-rows"></div>
-      <button type="button" class="replay" data-replay="fair">↺ replay</button>
+    <div class="hero-buttons center">
+      <a class="btn big primary" href="encode.html">Encode your own text ▸</a>
+      <a class="btn big" href="compare.html">Compare two encoders ▸</a>
     </div>
   </section>
 
   <!-- where to go next -->
   <section class="next">
-    <h2>Four families of encoders</h2>
+    <h2>Ten encoders, four families</h2>
     <div class="families" id="intro-families"></div>
     <div class="hero-buttons center">
-      <a class="btn primary" href="encode.html">Encode your own text ▸</a>
-      <a class="btn" href="compare.html">Compare two encoders ▸</a>
-      <a class="btn" href="encoders.html">Meet the encoders ▸</a>
+      <a class="btn big" href="encoders.html">Meet the encoders ▸</a>
     </div>
+  </section>
+
+  <!-- the three words the pages use -->
+  <section class="terms" aria-labelledby="terms-title">
+    <h2 id="terms-title">Three words you'll meet</h2>
+    <dl class="terms-grid">
+      <div><dt>Character</dt><dd>What you read: a letter, a digit, a space, an emoji. As plain text, each one costs a byte
+        (8 bits) or more.</dd></div>
+      <div><dt>Symbol</dt><dd>What the model guesses, one at a time. Depending on the encoder, a character, a byte, a whole
+        word or a piece of one.</dd></div>
+      <div><dt>Bit</dt><dd>A 0 or a 1. Each bit halves the possibilities, so a 1-in-N guess costs log₂ N bits: a sure guess
+        is almost free, a surprise is expensive.</dd></div>
+    </dl>
   </section>
 </div>
 <script type="module" src="js/intro.js"></script>
