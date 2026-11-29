@@ -1,19 +1,22 @@
-# Fewer bits, by guessing the next letter
+# How can a language model shrink text? By guessing what comes next.
 
-**Arithmetic coding with language models, step by step.** A model guesses each next letter; the better
-it guesses, the fewer bits the message needs. A 0.8M-parameter Shakespeare model sends
-*“To be, or not to be, that is the question:”* in 90 bits instead of 336; GPT-2 needs 52.
+**Arithmetic coding with language models, step by step.** A model guesses each next symbol; the words
+it sees coming cost almost nothing, so only the surprises cost bits. GPT-2 sends *“To be, or not to be”*
+in 27 bits instead of 152, because it knows Hamlet by heart. On a line no one has written before, in the
+style of a play, a 0.8M-parameter model trained on Shakespeare beats it: 62 bits to GPT-2's 100.
 
 **▶ Live demo: https://galashk-arithmetic-coder.hf.space** (works on phones too, and can be added to
 the home screen)
 
-![The model's guesses spread over the range: "Word" in 12 bits](docs/images/word-animation.gif)
+![GPT-2 sends "To be, or not to be": its guesses become slices of the range, and the real word's slice stretches into the new range](docs/images/range-animation.gif)
 
-| Start: characters, symbols, bits | Encode: watch every symbol shrink the range |
+| Start: the idea in one animation, then who squeezes best | Encode: watch every symbol shrink the range |
 |---|---|
 | ![start page](docs/images/start.png) | ![encode page](docs/images/encode.png) |
-| **Compare: two encoders, per character** | **The encoders: four families, ten models** |
-| ![compare page](docs/images/compare.png) | ![encoders page](docs/images/encoders.png) |
+| **Compare models: two encoders, one text** | **Compare texts: one encoder, many texts** |
+| ![compare models page](docs/images/compare.png) | ![compare texts page](docs/images/texts.png) |
+| **The encoders: four families, ten models** | **On a phone** |
+| ![encoders page](docs/images/encoders.png) | ![the start page on a phone](docs/images/phone.png) |
 
 What's inside:
 
@@ -25,8 +28,10 @@ What's inside:
   - OpenAI's GPT-2, loaded into our own nanoGPT code with our own byte-pair-encoding tokenizer
     (no `transformers` dependency)
   - two no-model baselines
-- **A web showcase** (FastAPI + plain JS, no build step), with an animated explainer, a coding
-  ladder, a receiver that decodes the bits, a 1-v-1 comparison and a guided tour.
+- **A web showcase** (FastAPI + plain JS, no build step), five pages: a start page that animates
+  the idea (sending and receiving), an encoder with a coding ladder, a receiver and a guided tour,
+  two encoders compared on one text, one encoder compared across several texts, and the ten
+  encoders by family.
 - **Five studies** comparing the models: [studies/](studies/). Plain-language background:
   [what a character, a symbol and a bit are](deliberates/model_families.md).
 - **A peer-to-peer CLI chat** that sends messages as arithmetic-coded bits, with a key-derived
@@ -47,7 +52,7 @@ image, built on Hugging Face Spaces from a release tag: see [deploy/](deploy/) a
 
 | what | command |
 |---|---|
-| Encoder showcase: an animated start page (characters, symbols, bits), then encode, compare two encoders, meet the families | `uv run arith-demo`, then open http://127.0.0.1:8000 |
+| Encoder showcase: the start page's animation, then encode, compare models, compare texts, meet the encoders | `uv run arith-demo`, then open http://127.0.0.1:8000 |
 | Chat relay (forwards messages, never sees text or keys) | `uv run arith-relay` |
 | Command-line chat client | `uv run arith-chat --user alice`, then `/add bob shakespeare_char <key>` |
 | Tests | `uv run pytest` |
@@ -65,7 +70,7 @@ src/arithmetic_coder/   backend (Python package)
   models/               model wrappers, vendored nanoGPT definition, model registry
   p2p/                  peer sessions, wire protocol, relay server, CLI client
   api/                  FastAPI backend for the showcase: /api/models, /api/encode, /api/decode, /api/tokenize (JSON only)
-frontend/               showcase UI, four pages (index = start, encode, compare, encoders): HTML, CSS, JS modules (no build step, no CDN), installable (PWA)
+frontend/               showcase UI, five pages (index = start, encode, compare = models, texts, encoders): HTML, CSS, JS modules (no build step, no CDN), installable (PWA)
 deploy/                 the Hugging Face Space's files (it runs a GitHub tag); CPU-only torch for Docker
 model_bank/             models only: <id>/{ckpt.pt, meta.pkl, model.json, train.log}
 training/               separate uv project (CUDA torch): corpora, training recipes, tests

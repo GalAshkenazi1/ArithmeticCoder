@@ -44,9 +44,10 @@
     <section class="texts-list" aria-label="the texts">
       <div class="texts-legend" aria-hidden="true">
         <span>each character, by what it cost:</span>
-        <span>unsurprising, nearly free</span>
-        <span class="heat-scale" id="heat-scale"></span>
-        <span>surprising, costs more bits</span>
+        <span class="heat-key">
+          <span class="heat-scale" id="heat-scale"></span>
+          <span class="heat-ends"><span>unsurprising, nearly free</span><span>surprising, costs more bits</span></span>
+        </span>
       </div>
       <div id="rows" class="text-rows"></div>
       <button type="button" id="add-row" class="add-row">+ add a text</button>

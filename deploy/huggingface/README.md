@@ -12,12 +12,13 @@ pinned: false
 license: mit
 ---
 
-# Fewer bits, by guessing the next letter
+# How can a language model shrink text? By guessing what comes next.
 
 An interactive showcase of **arithmetic coding with language models**: a model guesses each next
-letter, and the better it guesses, the fewer bits the message needs. Watch it encode your text step by
-step, compare two encoders, and meet the ten encoders (from a 0.8M-parameter Shakespeare model to
-GPT-2).
+symbol, and the words it sees coming cost almost nothing, so only the surprises cost bits. Watch GPT-2
+send "To be, or not to be" and the receiver decode it, encode your own text step by step, compare two
+encoders on one text or one encoder on several texts, and meet the ten encoders (from a
+0.8M-parameter Shakespeare model to GPT-2).
 
 Code, studies and how it works: https://github.com/GalAshkenazi1/ArithmeticCoder
 

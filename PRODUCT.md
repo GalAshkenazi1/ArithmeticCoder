@@ -84,8 +84,8 @@ them, so the only difference a visitor sees is how well each model guesses.
 - Five studies with results: `studies/01_compare_models` to `studies/05_tokenizations` (CSV, Markdown,
   charts).
 - Plain-language background with measured numbers: `deliberates/model_families.md`.
-- Screenshots and an animated GIF: `docs/images/` (start, encode, compare, encoders, phone,
-  word-animation.gif).
+- Screenshots and an animated GIF: `docs/images/` (start, encode, compare, texts, encoders, phone,
+  range-animation.gif).
 - None on hand, so never fabricate: testimonials, user counts, usage statistics, press, endorsements.
 
 ## Product Principles

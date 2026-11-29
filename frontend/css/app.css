@@ -710,3 +710,8 @@ main[data-stage="member"] .family-title { font-size: 0.86rem; }
 .text-row-top .heat:hover, .text-row-top .heat:focus-visible { border-color: #2f3a4e; background: rgba(255, 255, 255, 0.02); }
 .text-row-top { position: relative; }
 .text-row .text-stats { margin-top: 8px; }
+/* the colour key: the scale, with what each end means right under it */
+.heat-key { display: inline-flex; flex-direction: column; gap: 3px; width: min(100%, 340px); }
+.heat-key .heat-scale { display: flex; }
+.heat-key .heat-scale i { flex: 1; width: auto; }
+.heat-ends { display: flex; justify-content: space-between; gap: 12px; }
