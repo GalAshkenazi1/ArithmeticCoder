@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>One encoder, many texts</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237b6ee6'/%3E%3Crect x='3' y='7' width='10' height='2' rx='1' fill='%23fff'/%3E%3Ccircle cx='9' cy='8' r='2' fill='%230ca30c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script type="module" src="js/pwa.js"></script>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-header">
+    <nav class="tabs" aria-label="pages">
+      <a href="./">Start</a><a href="encode.html">Encode</a><a href="compare.html">Compare</a><a href="texts.html" aria-current="page">Texts</a><a href="encoders.html">The encoders</a>
+    </nav>
+    <h1>One encoder, many texts</h1>
+    <p>The same <span class="term" data-term="encoder">encoder</span> reads several texts. Which ones does it see coming, and
+      where does each one surprise it?</p>
+  </header>
+
+  <main class="frame texts-frame">
+    <section class="texts-top" aria-label="encoder and examples">
+      <div class="texts-picker">
+        <div class="box-title">The encoder</div>
+        <div class="picker" id="picker"></div>
+      </div>
+      <div class="texts-sets">
+        <div class="box-title">Start from</div>
+        <div class="examples story" id="sets"></div>
+        <p class="example-note" id="set-note"></p>
+      </div>
+    </section>
+
+    <p id="texts-summary" class="texts-summary" aria-live="polite"></p>
+
+    <section class="texts-list" aria-label="the texts">
+      <div class="texts-legend" aria-hidden="true">
+        <span>each character, by what it cost:</span>
+        <span class="heat-scale" id="heat-scale"></span>
+        <span>nearly free → a surprise</span>
+      </div>
+      <div id="rows" class="text-rows"></div>
+      <button type="button" id="add-row" class="add-row">+ add a text</button>
+    </section>
+    <div id="heat-tip" class="tooltip" hidden></div>
+  </main>
+</div>
+<script type="module" src="js/texts.js"></script>
+</body>
+</html>
